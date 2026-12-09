@@ -6,13 +6,12 @@ Express.js server for ApplyTrack, storing its data in MongoDB Atlas through mong
 app.js            the Express app: middleware, the static route, and which router handles which URL
 server.js         connects to MongoDB, then starts app.js on the PORT from .env
 db.js             connectToDatabase(), disconnectFromDatabase(), isDatabaseConnected()
-models/           one mongoose model per collection (User, PasswordReset, LoggedOutToken so far)
+models/           one mongoose model per collection: User, Application, Event, PasswordReset, LoggedOutToken
   index.js        import every model from here: import { User } from '../models/index.js'
   shared.js       idField() for readable string ids ("user-3f9c2a1b") and toJSON (_id -> id)
 data/
   *.json          the demo data (users, applications, events)
   seed.js         seedDatabase(): clears the database and loads the demo data
-  store.js        Sprint 2's in-memory applications and events. Deleted once every route uses the models
 scripts/
   seed.js         npm run seed
 middleware/
@@ -50,7 +49,7 @@ When the server starts, it prints `Connected to MongoDB database "applytrack"`. 
 
 ## Sprint 3: who does what
 
-Accounts, logging in and `requireAuth` use MongoDB. The other routes that haven't moved yet still use Sprint 2's in-memory `db` from `data/store.js`. Each of us writes the model for our data and changes our routes to use it, following the steps below. The URL, request and response stay the same, so the front-end doesn't change.
+Every route now uses MongoDB through the models, and Sprint 2's in-memory `data/store.js` has been deleted. Each of us wrote the model for our data and moved our routes to it, following the steps below. The URLs, requests and responses stayed the same, so the front-end didn't change.
 
 | Person | Files | Work |
 | --- | --- | --- |
@@ -58,8 +57,6 @@ Accounts, logging in and `requireAuth` use MongoDB. The other routes that haven'
 | Estifanos | `models/Application.js` (new), his routes in `routes/applications.js` and `routes/users.js`, `utils/reminders.js` | Application model, including `offer` and `archived`. List and filter (#63), details (#39), archive (#18), offer (#16), job link (#67). Notification settings and reminders (#75). Validation on the offer and notification settings routes. |
 | Bertin | his routes in `routes/applications.js`, `routes/resumes.js`, `routes/export.js`, `utils/exportFile.js` | Create, duplicate check, edit, delete (#1, #17, #43, #46, #49). Interview rounds (#15) as a list inside the application. Resume details in MongoDB (#54). Export reads from MongoDB (#78). Validation on create and edit. |
 | Ryan | `models/Event.js` (new), `routes/events.js`, `routes/statistics.js` | Event model. All 5 events routes (#74, #76). Statistics from MongoDB queries (#77). Validation on event create and edit. |
-
-**Bertin needs the Application model and Ryan's statistics read applications**, so Estifanos, push `models/Application.js` in its own small pull request first. **Move routes that share data close together in time.** A route that reads from MongoDB won't see something a route still using `db` just created, and the other way round. For example, if "create application" saves to MongoDB but "list applications" still reads `db`, a new application won't show up in the list. Each test runs alone, so they still pass, but click through the screens with both servers running before you open your pull request. Once nothing imports `data/store.js`, we delete it.
 
 Private routes need a login token: the front-end sends it automatically after you log in, and `requireAuth` responds 401 without it. Inside your route, `req.user` is the logged-in user's mongoose document, loaded from the database on every request. Use `req.user.id` to find their data. To change the account, set the field and save: `req.user.notificationSettings.interviewReminders = false; await req.user.save()`. To try a private route with `curl` or Postman, log in first and send the token you get back:
 

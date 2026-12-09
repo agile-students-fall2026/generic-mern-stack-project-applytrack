@@ -102,7 +102,7 @@ Open http://localhost:5173. The front-end forwards API requests to the back-end 
 
 To look around, log in with the demo account **alex.morgan@university.example** / **password123**, or create your own account on the Sign Up screen.
 
-The demo account comes from `npm run seed` (in `back-end/`), which resets the database to the demo data. To create the database or fix a connection problem, see [Setting up the database](back-end/README.md#setting-up-the-database). During Sprint 3, routes move from Sprint 2's in-memory data to the database one at a time; data still kept in memory resets when the back-end restarts.
+The demo account comes from `npm run seed` (in `back-end/`), which resets the database to the demo data. To create the database or fix a connection problem, see [Setting up the database](back-end/README.md#setting-up-the-database). All data is kept in the database, so it stays after the back-end restarts.
 
 ### Back-end commands
 
