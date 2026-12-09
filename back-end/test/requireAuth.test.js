@@ -5,8 +5,7 @@ import { expect, use } from 'chai'
 import chaiHttp, { request } from 'chai-http'
 import jwt from 'jsonwebtoken'
 import app from '../app.js'
-import { db } from '../data/store.js'
-import { User } from '../models/index.js'
+import { Application, User } from '../models/index.js'
 import { authHeader, DEMO_USER_ID } from './helpers.js'
 
 use(chaiHttp)
@@ -57,8 +56,8 @@ describe('requireAuth (protecting private routes)', () => {
   })
 
   it('does not run the route when the request is refused', async () => {
-    const count = db.applications.length
+    const count = await Application.countDocuments()
     await privateRequest()
-    expect(db.applications).to.have.length(count)
+    expect(await Application.countDocuments()).to.equal(count)
   })
 })

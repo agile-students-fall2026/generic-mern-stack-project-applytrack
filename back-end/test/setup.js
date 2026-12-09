@@ -8,7 +8,6 @@
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import { connectToDatabase, disconnectFromDatabase } from '../db.js'
 import { seedDatabase } from '../data/seed.js'
-import { resetStore } from '../data/store.js'
 import * as models from '../models/index.js'
 
 // Tells app.js not to print a log line for every test request.
@@ -26,9 +25,7 @@ export const mochaHooks = {
   },
 
   // Every test starts from the original demo data, so one test's changes can't break another.
-  // resetStore() is for routes that still use the in-memory store; remove it once none do.
   async beforeEach() {
-    resetStore()
     await seedDatabase()
   },
 
