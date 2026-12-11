@@ -151,7 +151,7 @@ router.post(
 /**
  * PATCH /api/applications/:id  (Bertin #43, front-end: updateApplication)
  * Body: any fields to change. A new status also adds { status, date } to statusHistory.
-  * 200 -> the updated application. 404 not found. 400 a field fails its check (same checks as create).
+ * 200 -> the updated application. 404 not found. 400 a field fails its check (same checks as create).
  */
 router.patch(
   '/:id',
@@ -226,17 +226,35 @@ router.put(
   '/:id/offer',
   // Check the offer fields before anything is saved (400 with the message if one is wrong)
   validate(
-    body(['baseSalary', 'signingBonus', 'location', 'notes']).optional().isString().withMessage('Offer details must be text'),
+    body(['baseSalary', 'signingBonus', 'location', 'notes'])
+      .optional()
+      .isString()
+      .withMessage('Offer details must be text'),
     body(['startDate', 'respondBy']).optional({ values: 'falsy' }).isISO8601().withMessage('Enter a valid date'),
-    body('remindBefore').optional().isIn(['1-hour', '2-hours', '1-day', '2-days', '1-week']).withMessage('Choose a valid reminder time'),
-    body('decision').optional().isIn(['pending', 'accepted', 'declined']).withMessage('Choose pending, accepted or declined'),
+    body('remindBefore')
+      .optional()
+      .isIn(['1-hour', '2-hours', '1-day', '2-days', '1-week'])
+      .withMessage('Choose a valid reminder time'),
+    body('decision')
+      .optional()
+      .isIn(['pending', 'accepted', 'declined'])
+      .withMessage('Choose pending, accepted or declined'),
   ),
   async (req, res) => {
     const application = await Application.findOne({ _id: req.params.id, user: req.user.id })
     if (!application) throw httpError(404, 'Application not found')
 
     // Keep only the offer fields we expect, so nothing else gets saved by accident
-    const OFFER_FIELDS = ['baseSalary', 'signingBonus', 'startDate', 'location', 'respondBy', 'remindBefore', 'decision', 'notes']
+    const OFFER_FIELDS = [
+      'baseSalary',
+      'signingBonus',
+      'startDate',
+      'location',
+      'respondBy',
+      'remindBefore',
+      'decision',
+      'notes',
+    ]
     const changes = {}
     for (const field of OFFER_FIELDS) {
       if (field in (req.body ?? {})) changes[field] = req.body[field]

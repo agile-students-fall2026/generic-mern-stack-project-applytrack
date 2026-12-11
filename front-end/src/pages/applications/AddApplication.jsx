@@ -105,8 +105,8 @@ export default function AddApplication() {
         <div className="dialog__body">
           <h2 className="dialog__title">Already saved</h2>
           <p className="dialog__message">
-            You already have {duplicate?.company} – {duplicate?.position}, added{' '}
-            {formatDate(duplicate?.dateApplied)}. Save this one anyway?
+            You already have {duplicate?.company} – {duplicate?.position}, added {formatDate(duplicate?.dateApplied)}.
+            Save this one anyway?
           </p>
         </div>
         <div className="dialog__actions dialog__actions--single">

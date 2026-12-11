@@ -28,7 +28,5 @@ export function isApplicationValid(errors) {
 
 /** Leaves out recruiter contacts that were left completely empty */
 export function removeEmptyRecruiters(recruiters) {
-  return recruiters.filter(
-    (recruiter) => recruiter.name.trim() || recruiter.email.trim() || recruiter.phone.trim(),
-  )
+  return recruiters.filter((recruiter) => recruiter.name.trim() || recruiter.email.trim() || recruiter.phone.trim())
 }

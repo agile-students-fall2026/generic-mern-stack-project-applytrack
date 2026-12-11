@@ -37,7 +37,6 @@ export function buildCsv(applications) {
   return '\uFEFF' + [header, ...rows].join('\r\n')
 }
 
-
 /** "2026-10-18" -> "Oct 18, 2026" (the same format the app uses) */
 function formatDate(value) {
   if (!value) return ''

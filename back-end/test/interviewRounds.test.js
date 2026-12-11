@@ -134,7 +134,6 @@ describe('PATCH /api/applications/:id/rounds/:roundId', () => {
   })
 })
 
-
 describe('DELETE /api/applications/:id/rounds/:roundId', () => {
   /** Adds two interview events for round-1 of app-1: one linked by roundId, one older one linked by name and date */
   async function addRoundEvents() {
