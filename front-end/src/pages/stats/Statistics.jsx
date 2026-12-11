@@ -1,16 +1,7 @@
-import { 
-  Page, 
-  LoadingState,
-  ErrorState, 
-  StatCard,
-  StatCardBar,
-  CompoundBar,
-  StatusBarChart,
-} from '../../components'
+import { Page, LoadingState, ErrorState, StatCard, StatCardBar, CompoundBar, StatusBarChart } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import { api } from '../../api'
 import './Statistics.css'
-
 
 /**
  * Statistics screen.
@@ -23,7 +14,7 @@ import './Statistics.css'
 async function loadStatistics() {
   const statistics = await api.getStatistics()
 
-  return  statistics 
+  return statistics
 }
 
 function formatNumber(value) {
@@ -64,30 +55,14 @@ export default function Statistics() {
   const responseRate = stats.responseRate ?? 0
 
   return (
-    <Page title="Statistics">    
+    <Page title="Statistics">
       <div className="stat-grid--two">
-            <StatCard
-              label="Total Applied"
-              value={formatNumber(totalApplications)}
-            />
-            <StatCard
-              label="Pending"
-              value={formatNumber(pending)}
-            />
-            <StatCard
-              label="Interviews"
-              value={formatNumber(interviews)}
-            />
-            <StatCard
-              label="Offers"
-              value={formatNumber(offers)}
-            />
+        <StatCard label="Total Applied" value={formatNumber(totalApplications)} />
+        <StatCard label="Pending" value={formatNumber(pending)} />
+        <StatCard label="Interviews" value={formatNumber(interviews)} />
+        <StatCard label="Offers" value={formatNumber(offers)} />
       </div>
-      <StatCardBar
-        label="Response Rate"
-        value={formatPercent(responseRate)}
-        percentage={responseRate} 
-      />
+      <StatCardBar label="Response Rate" value={formatPercent(responseRate)} percentage={responseRate} />
 
       <h3>Application Status</h3>
       <StatusBarChart
