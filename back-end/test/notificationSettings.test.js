@@ -64,7 +64,6 @@ describe('PATCH /api/users/me/notification-settings (#75)', () => {
     expect(res).to.have.status(400)
   })
 
-
   it('responds 400 when the default reminder is not one of the app options', async () => {
     const res = await request.execute(app).patch(ROUTE).set(authHeader()).send({ defaultReminder: '3-years' })
     expect(res).to.have.status(400)

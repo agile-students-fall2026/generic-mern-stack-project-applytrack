@@ -44,24 +44,25 @@ describe('GET /api/applications', () => {
     const res = await request.execute(app).get('/api/applications?status=not-a-status').set(authHeader())
     expect(res).to.have.status(200)
     expect(res.body).to.deep.equal([])
-  }) 
-
-describe('GET /api/applications/:id', () => {
-  it('responds 200 with the application, including its job posting link (#39, #67)', async () => {
-    const application = await Application.findOne({ user: DEMO_USER_ID })
-    const res = await request.execute(app).get(`/api/applications/${application.id}`).set(authHeader())
-    expect(res).to.have.status(200)
-    expect(res.body.id).to.equal(application.id)
-    expect(res.body.company).to.equal(application.company)
-    expect(res.body).to.have.property('jobPostingUrl')
   })
 
-  it('responds 404 when the application does not exist', async () => {
-    const res = await request.execute(app).get('/api/applications/app-does-not-exist').set(authHeader())
-    expect(res).to.have.status(404)
-    expect(res.body.error).to.equal('Application not found')
+  describe('GET /api/applications/:id', () => {
+    it('responds 200 with the application, including its job posting link (#39, #67)', async () => {
+      const application = await Application.findOne({ user: DEMO_USER_ID })
+      const res = await request.execute(app).get(`/api/applications/${application.id}`).set(authHeader())
+      expect(res).to.have.status(200)
+      expect(res.body.id).to.equal(application.id)
+      expect(res.body.company).to.equal(application.company)
+      expect(res.body).to.have.property('jobPostingUrl')
+    })
+
+    it('responds 404 when the application does not exist', async () => {
+      const res = await request.execute(app).get('/api/applications/app-does-not-exist').set(authHeader())
+      expect(res).to.have.status(404)
+      expect(res.body.error).to.equal('Application not found')
+    })
   })
-})})
+})
 
 describe('POST /api/applications/:id/archive and /unarchive (#18)', () => {
   it('archives an application so it moves to the archived list', async () => {

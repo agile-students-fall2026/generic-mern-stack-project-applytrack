@@ -20,7 +20,10 @@ async function otherAccountHeader() {
 
 describe("another account can't see or change your applications", () => {
   it('sees an empty list', async () => {
-    const res = await request.execute(app).get('/api/applications').set(await otherAccountHeader())
+    const res = await request
+      .execute(app)
+      .get('/api/applications')
+      .set(await otherAccountHeader())
     expect(res).to.have.status(200)
     expect(res.body).to.deep.equal([])
   })
@@ -41,7 +44,11 @@ describe("another account can't see or change your applications", () => {
 
 describe('PUT /api/applications/:id/offer checks the data (#16)', () => {
   it('responds 400 for a date that is not a real date, and saves nothing', async () => {
-    const res = await request.execute(app).put('/api/applications/app-1/offer').set(authHeader()).send({ respondBy: 'next week' })
+    const res = await request
+      .execute(app)
+      .put('/api/applications/app-1/offer')
+      .set(authHeader())
+      .send({ respondBy: 'next week' })
     expect(res).to.have.status(400)
     expect(res.body.error).to.equal('Enter a valid date')
 
@@ -50,13 +57,21 @@ describe('PUT /api/applications/:id/offer checks the data (#16)', () => {
   })
 
   it('responds 400 for a decision other than pending, accepted or declined', async () => {
-    const res = await request.execute(app).put('/api/applications/app-1/offer').set(authHeader()).send({ decision: 'maybe' })
+    const res = await request
+      .execute(app)
+      .put('/api/applications/app-1/offer')
+      .set(authHeader())
+      .send({ decision: 'maybe' })
     expect(res).to.have.status(400)
     expect(res.body.error).to.equal('Choose pending, accepted or declined')
   })
 
   it('accepts an empty date, like the form sends before one is picked', async () => {
-    const res = await request.execute(app).put('/api/applications/app-1/offer').set(authHeader()).send({ startDate: '', baseSalary: '$9,000/month' })
+    const res = await request
+      .execute(app)
+      .put('/api/applications/app-1/offer')
+      .set(authHeader())
+      .send({ startDate: '', baseSalary: '$9,000/month' })
     expect(res).to.have.status(200)
     expect(res.body.offer.baseSalary).to.equal('$9,000/month')
   })

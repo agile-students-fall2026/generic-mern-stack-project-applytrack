@@ -16,7 +16,11 @@ export function parseBefore(before) {
 }
 
 // Which notification setting turns each event type's reminders on or off
-const SETTING_FOR_TYPE = { deadline: 'deadlineReminders', interview: 'interviewReminders', 'follow-up': 'followUpReminders' }
+const SETTING_FOR_TYPE = {
+  deadline: 'deadlineReminders',
+  interview: 'interviewReminders',
+  'follow-up': 'followUpReminders',
+}
 
 /** False only when the user turned off reminders for this type in Notification Settings. */
 function isTurnedOn(settings, type) {
@@ -58,7 +62,12 @@ export function getDueReminders({ events = [], applications = [], settings = {},
     if (application.archived || !offer?.respondBy) continue
     if (['accepted', 'declined'].includes(offer.decision) || !isTurnedOn(settings, 'deadline')) continue
     addIfDue(
-      { kind: 'offer', id: application.id, applicationId: application.id, title: `Respond to the ${application.company} offer` },
+      {
+        kind: 'offer',
+        id: application.id,
+        applicationId: application.id,
+        title: `Respond to the ${application.company} offer`,
+      },
       `${offer.respondBy}T23:59`,
       offer.remindBefore,
     )
