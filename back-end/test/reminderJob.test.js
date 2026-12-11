@@ -57,7 +57,6 @@ describe('reminder emails job (#75)', () => {
     expect(await sendDueReminders(NOW)).to.equal(0)
   })
 
-
   it('sends a new offer reminder only when the respond-by date or reminder time changes', async () => {
     await Application.updateOne(
       { _id: 'app-1' },

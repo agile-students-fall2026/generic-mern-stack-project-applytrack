@@ -88,12 +88,17 @@ describe('getDueReminders (#75, #100)', () => {
   })
 
   it('lists the soonest one first', () => {
-    const later = { ...interview, id: 'event-b', date: '2026-12-02', time: '09:00', reminder: { enabled: true, before: '2-days' } }
+    const later = {
+      ...interview,
+      id: 'event-b',
+      date: '2026-12-02',
+      time: '09:00',
+      reminder: { enabled: true, before: '2-days' },
+    }
     const due = getDueReminders({ events: [later, interview], now: new Date('2026-11-30T12:00') })
     expect(due.map((item) => item.id)).to.deep.equal(['event-a', 'event-b'])
   })
 })
-
 
 describe('GET /api/users/me/reminders (#75, #100)', () => {
   // An interview 1 hour from now, reminded 1 day before, so it is due right now on any day

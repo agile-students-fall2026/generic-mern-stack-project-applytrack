@@ -57,10 +57,7 @@ describe('PUT /api/applications/:id/offer (#16)', () => {
 
   it('responds 401 when not logged in', async () => {
     const application = await Application.findOne({ user: DEMO_USER_ID })
-    const res = await request
-      .execute(app)
-      .put(`/api/applications/${application.id}/offer`)
-      .send({ baseSalary: '$1' })
+    const res = await request.execute(app).put(`/api/applications/${application.id}/offer`).send({ baseSalary: '$1' })
     expect(res).to.have.status(401)
   })
 })
