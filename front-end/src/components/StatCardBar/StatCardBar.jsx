@@ -10,23 +10,16 @@ import './StatCardBar.css'
  *   <StatCardBar value={stats.totalApplied} label="Total applied" percentage={stats.totalAppliedPercentage} />
  * </div>
  */
-export function StatCardBar({ value, label, percentage}) {
-    
-    const progress = Math.min(
-        100,
-        Math.max(0, Number(percentage) || 0)
-    )
+export function StatCardBar({ value, label, percentage }) {
+  const progress = Math.min(100, Math.max(0, Number(percentage) || 0))
 
-    return (
+  return (
     <Card className="stat-card-bar">
-        <span className="stat-card__label">{label}</span>
-        <span className="stat-card__value">{value}</span>
-        <div className="stat-card-bar__progress">
-            <div
-                className="stat-card-bar__fill"
-                style={{ width: `${progress}%` }}
-            />
-        </div>
+      <span className="stat-card__label">{label}</span>
+      <span className="stat-card__value">{value}</span>
+      <div className="stat-card-bar__progress">
+        <div className="stat-card-bar__fill" style={{ width: `${progress}%` }} />
+      </div>
     </Card>
-    )
+  )
 }

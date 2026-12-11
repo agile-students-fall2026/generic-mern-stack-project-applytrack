@@ -1,4 +1,3 @@
-
 import { Card } from '../Card/Card'
 import './StatusBarChart.css'
 
@@ -18,40 +17,32 @@ import './StatusBarChart.css'
  */
 
 export function StatusBarChart({ entries = [] }) {
-    const maxValue = Math.max(1, ...entries.map((entry) =>
-        Math.max(0, Number(entry.value) || 0)))
+  const maxValue = Math.max(1, ...entries.map((entry) => Math.max(0, Number(entry.value) || 0)))
 
-    return (
+  return (
     <Card className="status-bar-chart">
-        {entries.map((entry) => {
-            const value = Math.max(0, Number(entry.value) || 0)
-            const percentage = (value / maxValue) * 100
+      {entries.map((entry) => {
+        const value = Math.max(0, Number(entry.value) || 0)
+        const percentage = (value / maxValue) * 100
 
-            return (
-                <div
-                    className="status-bar-chart__row"
-                    key={entry.label}
-                >
-                    <span className="status-bar-chart__label">
-                        {entry.label}
-                    </span>
+        return (
+          <div className="status-bar-chart__row" key={entry.label}>
+            <span className="status-bar-chart__label">{entry.label}</span>
 
-                    <div className="status-bar-chart__track">
-                        <div
-                            className="status-bar-chart__bar"
-                            style={{
-                                width: `${percentage}%`,
-                            }}
-                            title={`${entry.label}: ${value}`}
-                        />
-                    </div>
+            <div className="status-bar-chart__track">
+              <div
+                className="status-bar-chart__bar"
+                style={{
+                  width: `${percentage}%`,
+                }}
+                title={`${entry.label}: ${value}`}
+              />
+            </div>
 
-                    <span className="status-bar-chart__value">
-                        {value}
-                    </span>
-                </div>
-            )
-        })}
+            <span className="status-bar-chart__value">{value}</span>
+          </div>
+        )
+      })}
     </Card>
-    )
+  )
 }
