@@ -22,6 +22,7 @@ By contributing to this repository, you agree to follow the norms and processes 
 
 ### Coding Standards
 
+- Format code with Prettier before opening a pull request: run `npm run format` in `front-end/` and `back-end/`, or install the Prettier VS Code extension, which formats on save. 
 - Keep code readable: descriptive names for variables and functions, small focused functions, and comments where the purpose isn't obvious.
 - **Don't break `master`.** Run the app and the tests locally before opening a pull request.
 - Commit small, logical changes often. Avoid huge commits that mix unrelated work.
