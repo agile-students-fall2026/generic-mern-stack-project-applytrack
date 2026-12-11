@@ -42,22 +42,14 @@ async function findLinkedEvent(applicationId, roundId, fallbackName, fallbackDat
 
   return (
     events.find((event) => event.roundId === roundId) ||
-    events.find(
-      (event) =>
-        event.type === 'interview' &&
-        event.title === fallbackName &&
-        event.date === fallbackDate
-    ) ||
+    events.find((event) => event.type === 'interview' && event.title === fallbackName && event.date === fallbackDate) ||
     null
   )
 }
 
 export default function InterviewRound() {
   const { id, roundId } = useParams()
-  const { data, loading, error, reload } = useApi(
-    () => loadRound(id, roundId),
-    [id, roundId]
-  )
+  const { data, loading, error, reload } = useApi(() => loadRound(id, roundId), [id, roundId])
 
   if (loading && !data) {
     return (
@@ -83,13 +75,7 @@ export default function InterviewRound() {
     )
   }
 
-  return (
-    <InterviewRoundForm
-      application={data.application}
-      round={data.round}
-      isEditing={Boolean(roundId)}
-    />
-  )
+  return <InterviewRoundForm application={data.application} round={data.round} isEditing={Boolean(roundId)} />
 }
 
 function InterviewRoundForm({ application, round, isEditing }) {
@@ -289,11 +275,7 @@ function InterviewRoundForm({ application, round, isEditing }) {
       <SuccessDialog
         open={saved}
         title="Round saved"
-        message={
-          isEditing
-            ? 'Your interview round details have been updated.'
-            : 'Your interview round has been added.'
-        }
+        message={isEditing ? 'Your interview round details have been updated.' : 'Your interview round has been added.'}
         onDone={() => navigate(`/applications/${application.id}`)}
       />
 

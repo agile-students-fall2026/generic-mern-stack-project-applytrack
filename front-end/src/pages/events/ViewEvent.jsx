@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api'
@@ -22,9 +21,7 @@ import './ViewEvent.css'
 async function loadDetails(id) {
   const event = await api.getEvent(id)
 
-  const application = event.applicationId
-    ? await api.getApplication(event.applicationId)
-    : null
+  const application = event.applicationId ? await api.getApplication(event.applicationId) : null
 
   return { event, application }
 }
@@ -56,10 +53,7 @@ export default function ViewEvent() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { data, loading, error, reload } = useApi(
-    () => loadDetails(id),
-    [id]
-  )
+  const { data, loading, error, reload } = useApi(() => loadDetails(id), [id])
 
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -67,11 +61,7 @@ export default function ViewEvent() {
 
   // Edit button in the header
   const editButton = (
-    <Button
-      variant="ghost"
-      size="sm"
-      to={`/events/${id}/edit`}
-    >
+    <Button variant="ghost" size="sm" to={`/events/${id}/edit`}>
       Edit
     </Button>
   )
@@ -87,10 +77,7 @@ export default function ViewEvent() {
   if (error) {
     return (
       <Page title="Event" back>
-        <ErrorState
-          message={error.message}
-          onRetry={reload}
-        />
+        <ErrorState message={error.message} onRetry={reload} />
       </Page>
     )
   }
@@ -98,20 +85,14 @@ export default function ViewEvent() {
   if (!data?.event) {
     return (
       <Page title="Event" back>
-        <ErrorState
-          message="Event not found."
-          onRetry={reload}
-        />
+        <ErrorState message="Event not found." onRetry={reload} />
       </Page>
     )
   }
 
   const { event, application } = data
   const date = parseDate(event.date)
-  const time = formatTimeRange(
-    event.startTime || event.time,
-    event.endTime
-  )
+  const time = formatTimeRange(event.startTime || event.time, event.endTime)
   const dateTitle = date
     ? date.toLocaleDateString('en-US', {
         weekday: 'long',
@@ -119,9 +100,7 @@ export default function ViewEvent() {
         day: 'numeric',
       })
     : 'Date not set'
-  const dateSubtitle = date
-    ? `${date.getFullYear()} · ${time}`
-    : time
+  const dateSubtitle = date ? `${date.getFullYear()} · ${time}` : time
 
   async function handleDelete() {
     setDeleting(true)
@@ -134,9 +113,7 @@ export default function ViewEvent() {
       if (window.history.state?.idx > 0) navigate(-1)
       else navigate('/upcoming', { replace: true })
     } catch (err) {
-      setDeleteError(
-        err.message || 'Could not delete event.'
-      )
+      setDeleteError(err.message || 'Could not delete event.')
       setDeleteOpen(false)
     } finally {
       setDeleting(false)
@@ -148,19 +125,14 @@ export default function ViewEvent() {
       {/* Main event card */}
       <Card>
         <div className="event-details__hero">
-          <span className="event-details__badge">
-            {getEventType(event.type)}
-          </span>
+          <span className="event-details__badge">{getEventType(event.type)}</span>
 
-          <h1 className="event-details__title">
-            {event.title}
-          </h1>
+          <h1 className="event-details__title">{event.title}</h1>
 
           {application && (
             <p className="event-details__subtitle">
               {application.company}
-              {application.position &&
-                ` · ${application.position}`}
+              {application.position && ` · ${application.position}`}
             </p>
           )}
 
@@ -171,14 +143,9 @@ export default function ViewEvent() {
             <DateTile date={event.date} />
 
             <div className="event-details__date-info">
+              <p className="event-details__date-title">{dateTitle}</p>
 
-              <p className="event-details__date-title">
-                {dateTitle}
-              </p>
-
-              <p className="event-details__date-subtitle">
-                {dateSubtitle}
-              </p>
+              <p className="event-details__date-subtitle">{dateSubtitle}</p>
             </div>
           </div>
 
@@ -188,13 +155,9 @@ export default function ViewEvent() {
               <div className="event-details__divider" />
 
               <div className="event-details__notes-section">
-                <p className="event-details__overline">
-                  NOTES
-                </p>
+                <p className="event-details__overline">NOTES</p>
 
-                <div className="event-details__notes">
-                  {event.notes}
-                </div>
+                <div className="event-details__notes">{event.notes}</div>
               </div>
             </>
           )}
@@ -208,27 +171,15 @@ export default function ViewEvent() {
         <Card padding="none">
           {application ? (
             <div className="event-details__application">
-              <Avatar
-                src={application.logoUrl}
-                alt={`${application.company} logo`}
-                size={44}
-              />
+              <Avatar src={application.logoUrl} alt={`${application.company} logo`} size={44} />
 
               <div className="event-details__application-info">
-                <p className="event-details__application-name">
-                  {application.company}
-                </p>
+                <p className="event-details__application-name">{application.company}</p>
 
-                <p className="event-details__application-role">
-                  {application.position}
-                </p>
+                <p className="event-details__application-role">{application.position}</p>
               </div>
 
-              <Button
-                variant="ghost"
-                size="sm"
-                to={`/applications/${application.id}`}
-              >
+              <Button variant="ghost" size="sm" to={`/applications/${application.id}`}>
                 View
               </Button>
             </div>
@@ -245,20 +196,12 @@ export default function ViewEvent() {
       {/* Delete event */}
       <div className="event-details__delete-section">
         {deleteError && (
-          <p
-            className="event-details__error"
-            role="alert"
-          >
+          <p className="event-details__error" role="alert">
             {deleteError}
           </p>
         )}
 
-        <Button
-          variant="secondary"
-          fullWidth
-          icon="trash"
-          onClick={() => setDeleteOpen(true)}
-        >
+        <Button variant="secondary" fullWidth icon="trash" onClick={() => setDeleteOpen(true)}>
           Delete event
         </Button>
       </div>

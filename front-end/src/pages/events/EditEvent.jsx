@@ -1,28 +1,15 @@
-
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api'
-import {
-  Button,
-  ConfirmDialog,
-  ErrorState,
-  LoadingState,
-  Page,
-  SuccessDialog,
-} from '../../components'
+import { Button, ConfirmDialog, ErrorState, LoadingState, Page, SuccessDialog } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import { hasNoErrors, validateRequired } from '../../utils/validation'
 import EventForm from './EventForm'
 import './EditEvent.css'
 
 async function loadEventWithApplication(id) {
-  const [event, applications] = await Promise.all([
-    api.getEvent(id),
-    api.getApplications({ includeArchived: true }),
-  ])
-  const application = applications.find(
-    (item) => item.id === event.applicationId
-  ) || null
+  const [event, applications] = await Promise.all([api.getEvent(id), api.getApplications({ includeArchived: true })])
+  const application = applications.find((item) => item.id === event.applicationId) || null
 
   return { event, application, applications }
 }
@@ -30,12 +17,7 @@ async function loadEventWithApplication(id) {
 export default function EditEvent() {
   const { id } = useParams()
 
-  const {
-    data,
-    loading,
-    error,
-    reload,
-  } = useApi(() => loadEventWithApplication(id), [id])
+  const { data, loading, error, reload } = useApi(() => loadEventWithApplication(id), [id])
 
   if (loading && !data) {
     return (
@@ -48,36 +30,22 @@ export default function EditEvent() {
   if (error) {
     return (
       <Page title="Edit Event" back>
-        <ErrorState
-          message={error.message}
-          onRetry={reload}
-        />
+        <ErrorState message={error.message} onRetry={reload} />
       </Page>
     )
   }
 
   return data ? (
-    <EditEventForm
-      event={data.event}
-      currentApplication={data.application}
-      applications={data.applications}
-    />
+    <EditEventForm event={data.event} currentApplication={data.application} applications={data.applications} />
   ) : null
 }
 
-function EditEventForm({
-  event,
-  currentApplication,
-  applications,
-}) {
+function EditEventForm({ event, currentApplication, applications }) {
   const navigate = useNavigate()
 
-  const initialApplicationId =
-    applications.some(
-      (application) => application.id === event.applicationId
-    )
-      ? event.applicationId
-      : ''
+  const initialApplicationId = applications.some((application) => application.id === event.applicationId)
+    ? event.applicationId
+    : ''
 
   const [form, setForm] = useState({
     applicationId: String(initialApplicationId),
@@ -155,9 +123,7 @@ function EditEventForm({
 
       setSaved(true)
     } catch (err) {
-      setSaveError(
-        err.message || 'Could not save event. Please try again.'
-      )
+      setSaveError(err.message || 'Could not save event. Please try again.')
     } finally {
       setSaving(false)
     }
@@ -176,9 +142,7 @@ function EditEventForm({
       if (window.history.state?.idx > 1) navigate(-2)
       else navigate('/upcoming', { replace: true })
     } catch (err) {
-      setDeleteError(
-        err.message || 'Could not delete event. Please try again.'
-      )
+      setDeleteError(err.message || 'Could not delete event. Please try again.')
       setDeleteOpen(false)
     } finally {
       setDeleting(false)
@@ -190,11 +154,7 @@ function EditEventForm({
       title="Edit Event"
       back
       footer={
-        <Button
-          fullWidth
-          loading={saving}
-          onClick={handleSave}
-        >
+        <Button fullWidth loading={saving} onClick={handleSave}>
           Save changes
         </Button>
       }
@@ -221,12 +181,7 @@ function EditEventForm({
         )}
 
         <div className="edit-event__delete">
-          <Button
-            variant="secondary"
-            fullWidth
-            icon="trash"
-            onClick={() => setDeleteOpen(true)}
-          >
+          <Button variant="secondary" fullWidth icon="trash" onClick={() => setDeleteOpen(true)}>
             Delete event
           </Button>
         </div>

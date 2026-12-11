@@ -38,7 +38,9 @@ function titleAndDateRules({ required }) {
 // If a rule fails, the route answers 400 with its message and nothing is saved.
 const OPTIONAL_FIELD_RULES = [
   body('type', 'Choose deadline, interview, follow-up or other').optional().isIn(EVENT_TYPES),
-  body('time', 'Enter a valid time').optional({ values: 'falsy' }).matches(/^([01]\d|2[0-3]):[0-5]\d$/), // "HH:mm"
+  body('time', 'Enter a valid time')
+    .optional({ values: 'falsy' })
+    .matches(/^([01]\d|2[0-3]):[0-5]\d$/), // "HH:mm"
   body('notes', 'Notes must be text').optional().isString(),
   // null when the event isn't linked to an application or interview round
   body(['applicationId', 'roundId'], 'Application and round ids must be text').optional({ values: 'null' }).isString(),
