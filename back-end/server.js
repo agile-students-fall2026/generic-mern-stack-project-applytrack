@@ -22,7 +22,6 @@ app.listen(PORT, () => {
   console.log(`ApplyTrack back-end running at http://localhost:${PORT}`)
 })
 
-
 // Email the reminders that are due: once at start, then every 15 minutes (jobs/reminderJob.js, #75)
 function runReminderJob() {
   sendDueReminders()

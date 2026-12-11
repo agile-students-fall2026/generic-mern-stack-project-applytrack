@@ -30,15 +30,24 @@ describe('POST /api/auth/signup', () => {
   })
 
   it('rejects a missing name, an invalid email and a short password (#9)', async () => {
-    const missingName = await request.execute(app).post('/api/auth/signup').send({ ...NEW_USER, fullName: '  ' })
+    const missingName = await request
+      .execute(app)
+      .post('/api/auth/signup')
+      .send({ ...NEW_USER, fullName: '  ' })
     expect(missingName).to.have.status(400)
     expect(missingName.body.error).to.equal('Full name is required')
 
-    const badEmail = await request.execute(app).post('/api/auth/signup').send({ ...NEW_USER, email: 'sam' })
+    const badEmail = await request
+      .execute(app)
+      .post('/api/auth/signup')
+      .send({ ...NEW_USER, email: 'sam' })
     expect(badEmail).to.have.status(400)
     expect(badEmail.body.error).to.equal('Enter a valid email address')
 
-    const shortPassword = await request.execute(app).post('/api/auth/signup').send({ ...NEW_USER, password: 'short' })
+    const shortPassword = await request
+      .execute(app)
+      .post('/api/auth/signup')
+      .send({ ...NEW_USER, password: 'short' })
     expect(shortPassword).to.have.status(400)
     expect(shortPassword.body.error).to.include('8 characters')
   })
@@ -53,13 +62,19 @@ describe('POST /api/auth/signup', () => {
   })
 
   it('saves the email in lower case, so the same email in other cases is one account', async () => {
-    const res = await request.execute(app).post('/api/auth/signup').send({ ...NEW_USER, email: ' Sam.Lee@Example.com ' })
+    const res = await request
+      .execute(app)
+      .post('/api/auth/signup')
+      .send({ ...NEW_USER, email: ' Sam.Lee@Example.com ' })
     expect(res.body.user.email).to.equal('sam.lee@example.com')
     expect(await User.countDocuments({ email: 'sam.lee@example.com' })).to.equal(1)
   })
 
   it('rejects input that is not text, e.g. an object instead of a name', async () => {
-    const res = await request.execute(app).post('/api/auth/signup').send({ ...NEW_USER, fullName: { first: 'Sam' } })
+    const res = await request
+      .execute(app)
+      .post('/api/auth/signup')
+      .send({ ...NEW_USER, fullName: { first: 'Sam' } })
     expect(res).to.have.status(400)
     expect(res.body.error).to.equal('Full name is required')
   })
@@ -81,20 +96,32 @@ describe('POST /api/auth/login', () => {
   })
 
   it('accepts the email in any case', async () => {
-    const res = await request.execute(app).post('/api/auth/login').send({ ...DEMO, email: 'Alex.Morgan@University.example' })
+    const res = await request
+      .execute(app)
+      .post('/api/auth/login')
+      .send({ ...DEMO, email: 'Alex.Morgan@University.example' })
     expect(res).to.have.status(200)
   })
 
   it('a new account can log in with the details it signed up with (#10)', async () => {
     await request.execute(app).post('/api/auth/signup').send(NEW_USER)
-    const res = await request.execute(app).post('/api/auth/login').send({ email: NEW_USER.email, password: NEW_USER.password })
+    const res = await request
+      .execute(app)
+      .post('/api/auth/login')
+      .send({ email: NEW_USER.email, password: NEW_USER.password })
     expect(res).to.have.status(200)
     expect(res.body.user.fullName).to.equal(NEW_USER.fullName)
   })
 
   it('rejects a wrong password or unknown email with the same message', async () => {
-    const wrongPassword = await request.execute(app).post('/api/auth/login').send({ ...DEMO, password: 'nope-nope' })
-    const unknownEmail = await request.execute(app).post('/api/auth/login').send({ ...DEMO, email: 'nobody@example.com' })
+    const wrongPassword = await request
+      .execute(app)
+      .post('/api/auth/login')
+      .send({ ...DEMO, password: 'nope-nope' })
+    const unknownEmail = await request
+      .execute(app)
+      .post('/api/auth/login')
+      .send({ ...DEMO, email: 'nobody@example.com' })
     expect(wrongPassword).to.have.status(401)
     expect(unknownEmail).to.have.status(401)
     expect(wrongPassword.body.error).to.equal('Incorrect email or password')
@@ -130,7 +157,11 @@ describe('POST /api/auth/logout', () => {
     const first = await logIn()
     const second = await logIn()
     await request.execute(app).post('/api/auth/logout').set(first)
-    const res = await request.execute(app).post('/api/applications').set(second).send({ company: 'Acme', position: 'Intern' })
+    const res = await request
+      .execute(app)
+      .post('/api/applications')
+      .set(second)
+      .send({ company: 'Acme', position: 'Intern' })
     expect(res).to.have.status(201)
   })
 
@@ -186,44 +217,65 @@ describe('password reset (#61)', () => {
 
   it('sets the new password with the link, and the user can log in with it', async () => {
     const { token } = await requestReset()
-    const res = await request.execute(app).post('/api/auth/reset-password').send({ token, newPassword: 'fresh-password' })
+    const res = await request
+      .execute(app)
+      .post('/api/auth/reset-password')
+      .send({ token, newPassword: 'fresh-password' })
     expect(res).to.have.status(200)
 
-    const login = await request.execute(app).post('/api/auth/login').send({ email: DEMO.email, password: 'fresh-password' })
+    const login = await request
+      .execute(app)
+      .post('/api/auth/login')
+      .send({ email: DEMO.email, password: 'fresh-password' })
     expect(login).to.have.status(200)
   })
 
   it('each link works only once', async () => {
     const { token } = await requestReset()
     await request.execute(app).post('/api/auth/reset-password').send({ token, newPassword: 'fresh-password' })
-    const again = await request.execute(app).post('/api/auth/reset-password').send({ token, newPassword: 'another-password' })
+    const again = await request
+      .execute(app)
+      .post('/api/auth/reset-password')
+      .send({ token, newPassword: 'another-password' })
     expect(again).to.have.status(400)
   })
 
   it('a newer link replaces the older one', async () => {
     const { token: oldToken } = await requestReset()
     await requestReset()
-    const res = await request.execute(app).post('/api/auth/reset-password').send({ token: oldToken, newPassword: 'fresh-password' })
+    const res = await request
+      .execute(app)
+      .post('/api/auth/reset-password')
+      .send({ token: oldToken, newPassword: 'fresh-password' })
     expect(res).to.have.status(400)
   })
 
   it('rejects an expired link', async () => {
     const { token } = await requestReset()
     await PasswordReset.updateMany({}, { expiresAt: new Date(Date.now() - 1000) })
-    const res = await request.execute(app).post('/api/auth/reset-password').send({ token, newPassword: 'fresh-password' })
+    const res = await request
+      .execute(app)
+      .post('/api/auth/reset-password')
+      .send({ token, newPassword: 'fresh-password' })
     expect(res).to.have.status(400)
     expect(res.body.error).to.include('invalid or has expired')
   })
 
   it('rejects a link that is not text, so it cannot match every reset in the database', async () => {
     await requestReset()
-    const res = await request.execute(app).post('/api/auth/reset-password').send({ token: { $ne: null }, newPassword: 'fresh-password' })
+    const res = await request
+      .execute(app)
+      .post('/api/auth/reset-password')
+      .send({ token: { $ne: null }, newPassword: 'fresh-password' })
     expect(res).to.have.status(400)
     expect(res.body.error).to.include('invalid or has expired')
   })
 
   it('rejects a made-up link and a short new password', async () => {
-    const fake = await request.execute(app).post('/api/auth/reset-password').send({ token: 'made-up', newPassword: 'fresh-password' })
+    const fake = await request
+      .execute(app)
+      .post('/api/auth/reset-password')
+      .send({ token: 'made-up', newPassword: 'fresh-password' })
     expect(fake).to.have.status(400)
 
     const { token } = await requestReset()

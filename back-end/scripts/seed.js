@@ -12,7 +12,9 @@ if (process.env.NODE_ENV === 'production') {
 try {
   const connection = await connectToDatabase()
   const counts = await seedDatabase()
-  const summary = Object.entries(counts).map(([name, count]) => `${count} ${name}`).join(', ')
+  const summary = Object.entries(counts)
+    .map(([name, count]) => `${count} ${name}`)
+    .join(', ')
   console.log(`Seeded database "${connection.name}": ${summary}`)
 } catch (error) {
   console.error(`Seeding failed: ${error.message}`)

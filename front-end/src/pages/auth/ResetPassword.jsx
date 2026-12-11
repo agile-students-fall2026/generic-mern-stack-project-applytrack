@@ -2,12 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../api'
 import { Button, FormSection, Icon, Page, SuccessDialog, TextField } from '../../components'
-import {
-  hasNoErrors,
-  MIN_PASSWORD_LENGTH,
-  validatePassword,
-  validatePasswordMatch,
-} from '../../utils/validation'
+import { hasNoErrors, MIN_PASSWORD_LENGTH, validatePassword, validatePasswordMatch } from '../../utils/validation'
 import './auth.css'
 
 /**

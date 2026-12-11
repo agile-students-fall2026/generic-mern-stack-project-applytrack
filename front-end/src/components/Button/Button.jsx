@@ -30,13 +30,7 @@ export function Button({
   className = '',
   ...rest
 }) {
-  const classes = [
-    'button',
-    `button--${variant}`,
-    `button--${size}`,
-    fullWidth ? 'button--full' : '',
-    className,
-  ]
+  const classes = ['button', `button--${variant}`, `button--${size}`, fullWidth ? 'button--full' : '', className]
     .filter(Boolean)
     .join(' ')
 

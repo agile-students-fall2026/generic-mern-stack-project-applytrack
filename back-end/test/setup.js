@@ -21,7 +21,11 @@ export const mochaHooks = {
     testDatabase = await MongoMemoryServer.create()
     await connectToDatabase(testDatabase.getUri('applytrack-test'))
     // Build the indexes (e.g. unique emails) before any test relies on them
-    await Promise.all(Object.values(models).filter((model) => model.init).map((model) => model.init()))
+    await Promise.all(
+      Object.values(models)
+        .filter((model) => model.init)
+        .map((model) => model.init()),
+    )
   },
 
   // Every test starts from the original demo data, so one test's changes can't break another.

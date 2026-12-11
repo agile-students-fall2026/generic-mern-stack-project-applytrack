@@ -10,7 +10,14 @@ import { getTokenFromRequest } from '../middleware/requireAuth.js'
 import { validate } from '../middleware/validate.js'
 import { sendEmail } from '../utils/email.js'
 import { PasswordReset, User } from '../models/index.js'
-import { createToken, findUserByEmail, hashPassword, logOutToken, normalizeEmail, passwordMatches } from '../utils/auth.js'
+import {
+  createToken,
+  findUserByEmail,
+  hashPassword,
+  logOutToken,
+  normalizeEmail,
+  passwordMatches,
+} from '../utils/auth.js'
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '../utils/validation.js'
 
 const router = Router()
@@ -135,7 +142,8 @@ router.post('/forgot-password', validate(validEmail()), async (req, res) => {
     // Still respond ok: an error here would tell anyone that this email has an account.
     console.error(`Couldn't email the password reset link to ${user.email}: ${error.message}`)
   }
-  if (!['test', 'production'].includes(process.env.NODE_ENV)) console.log(`Password reset link for ${user.email}: ${resetUrl}`)
+  if (!['test', 'production'].includes(process.env.NODE_ENV))
+    console.log(`Password reset link for ${user.email}: ${resetUrl}`)
 
   res.json(process.env.NODE_ENV === 'production' ? { ok: true } : { ok: true, resetUrl })
 })
