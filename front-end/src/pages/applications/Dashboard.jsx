@@ -1,13 +1,26 @@
 import { api } from '../../api'
-import { ApplicationCard, Button, EmptyState, ErrorState, FilterChips, IconButton, LoadingState, OptionSheet, Page, SearchBar } from '../../components'
+import {
+  ApplicationCard,
+  Button,
+  EmptyState,
+  ErrorState,
+  FilterChips,
+  IconButton,
+  LoadingState,
+  OptionSheet,
+  Page,
+  SearchBar,
+} from '../../components'
 import { APPLICATION_STATUSES, getLabel, SORT_OPTIONS } from '../../constants'
 import { useApi } from '../../hooks/useApi'
 import { useState } from 'react'
 import './Dashboard.css'
 
 // "All" plus one chip per status, using the short labels (e.g. "OA")
-const STATUS_FILTERS = [{ value: 'all', label: 'All' }, ...APPLICATION_STATUSES.map((status) => ({ value: status.value, label: status.shortLabel }))]
-
+const STATUS_FILTERS = [
+  { value: 'all', label: 'All' },
+  ...APPLICATION_STATUSES.map((status) => ({ value: status.value, label: status.shortLabel })),
+]
 
 // Statuses in pipeline order, used when sorting by status
 const STATUS_ORDER = APPLICATION_STATUSES.map((status) => status.value)
@@ -61,7 +74,7 @@ export default function Dashboard() {
   // Search text in lowercase, so "stripe" also finds "Stripe"
   const query = search.trim().toLowerCase()
   // Only the applications that match both the search and the selected status
-    const visibleApplications = sortApplications(
+  const visibleApplications = sortApplications(
     applications.filter(
       (application) =>
         (statusFilter === 'all' || application.status === statusFilter) &&
@@ -74,13 +87,13 @@ export default function Dashboard() {
 
   return (
     <Page title="Applications" action={addButton}>
-          {/* Search by company or position */}
+      {/* Search by company or position */}
       <SearchBar value={search} onChange={setSearch} placeholder="Search company or position" />
-            {/* Status filter chips */}
+      {/* Status filter chips */}
       <FilterChips options={STATUS_FILTERS} value={statusFilter} onChange={setStatusFilter} label="Filter by status" />
 
       {/* How many applications are shown, plus a way to clear the filter */}
-            <div className="dashboard__meta">
+      <div className="dashboard__meta">
         <div className="dashboard__meta-left">
           <span className="dashboard__count">
             {visibleApplications.length} {visibleApplications.length === 1 ? 'application' : 'applications'}
@@ -109,7 +122,6 @@ export default function Dashboard() {
       ) : (
         <EmptyState title="No applications match" message="Try a different search or status." />
       )}
-
 
       {/* Link to the archived applications */}
       <div className="dashboard__archived">

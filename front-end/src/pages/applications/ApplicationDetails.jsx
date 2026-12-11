@@ -1,7 +1,20 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api'
-import {Avatar, Button, Card,ConfirmDialog, ErrorState, EventCard, ListRow, LoadingState, OptionSheet, Page, SectionHeader, StatusBadge,} from '../../components'
+import {
+  Avatar,
+  Button,
+  Card,
+  ConfirmDialog,
+  ErrorState,
+  EventCard,
+  ListRow,
+  LoadingState,
+  OptionSheet,
+  Page,
+  SectionHeader,
+  StatusBadge,
+} from '../../components'
 import { APPLICATION_STATUSES, getLabel, getStatus, JOB_TYPES, OFFER_DECISIONS } from '../../constants'
 import { useApi } from '../../hooks/useApi'
 import { formatDate, todayString } from '../../utils/format'
@@ -24,7 +37,7 @@ export default function ApplicationDetails() {
   const [statusOpen, setStatusOpen] = useState(false)
   // Error message if saving a new status fails
   const [statusError, setStatusError] = useState('')
-    // Used to go back to the dashboard after archiving
+  // Used to go back to the dashboard after archiving
   const navigate = useNavigate()
   // Whether the archive pop-up is open, and whether it's saving
   const [archiveOpen, setArchiveOpen] = useState(false)
@@ -76,7 +89,6 @@ export default function ApplicationDetails() {
     }
   }
 
-
   // Archive or unarchive the application, then go back to the dashboard
   async function toggleArchive() {
     setArchiving(true)
@@ -116,7 +128,7 @@ export default function ApplicationDetails() {
       </Card>
 
       {/* Job posting link, or a message if none was saved */}
-            <Card padding="none">
+      <Card padding="none">
         {application.jobPostingUrl ? (
           <ListRow
             icon="link"
@@ -185,7 +197,7 @@ export default function ApplicationDetails() {
         )}
       </section>
 
-            {/* Offer summary, or a link to add the offer */}
+      {/* Offer summary, or a link to add the offer */}
       <section className="application-details__section">
         <SectionHeader title="Offer" />
         <Card padding="none">
@@ -209,7 +221,7 @@ export default function ApplicationDetails() {
           )}
         </Card>
       </section>
-      
+
       {/* Recruiter contact, email and phone open the mail and phone apps */}
       <section className="application-details__section">
         <SectionHeader title="Recruiter" />
@@ -256,7 +268,7 @@ export default function ApplicationDetails() {
           </Card>
         </section>
       )}
-            {/* Archive or unarchive this application */}
+      {/* Archive or unarchive this application */}
       <Button variant="secondary" fullWidth onClick={() => setArchiveOpen(true)}>
         {application.archived ? 'Unarchive application' : 'Archive application'}
       </Button>

@@ -1,7 +1,20 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api'
-import { Avatar, Button, Card, ErrorState, FormSection, LoadingState, Page, SegmentedControl, SelectField, SuccessDialog, TextArea, TextField } from '../../components'
+import {
+  Avatar,
+  Button,
+  Card,
+  ErrorState,
+  FormSection,
+  LoadingState,
+  Page,
+  SegmentedControl,
+  SelectField,
+  SuccessDialog,
+  TextArea,
+  TextField,
+} from '../../components'
 import { OFFER_DECISIONS, REMINDER_OPTIONS } from '../../constants'
 import { useApi } from '../../hooks/useApi'
 import './OfferDetails.css'

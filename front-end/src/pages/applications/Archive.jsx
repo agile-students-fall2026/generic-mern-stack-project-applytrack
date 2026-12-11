@@ -1,6 +1,15 @@
 import { useState } from 'react'
 import { api } from '../../api'
-import { ApplicationCard, Button, ConfirmDialog, EmptyState, ErrorState, LoadingState, Page, SelectField } from '../../components'
+import {
+  ApplicationCard,
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Page,
+  SelectField,
+} from '../../components'
 import { useApi } from '../../hooks/useApi'
 import './Archive.css'
 
@@ -31,7 +40,7 @@ export default function Archive() {
       </Page>
     )
   }
-    // Unarchive the confirmed application and remove it from this list
+  // Unarchive the confirmed application and remove it from this list
   async function confirmUnarchive() {
     setSaving(true)
     try {
@@ -43,7 +52,7 @@ export default function Archive() {
     }
   }
 
-    // Every year that has an archived application, newest first
+  // Every year that has an archived application, newest first
   const years = [...new Set(applications.map((application) => application.dateApplied.slice(0, 4)))].sort().reverse()
   // Dropdown options: "All years" plus one per year
   const yearOptions = [{ value: 'all', label: 'All years' }, ...years.map((value) => ({ value, label: value }))]
@@ -53,13 +62,13 @@ export default function Archive() {
 
   return (
     <Page title="Archived" back>
-            {/* Pick a recruiting season */}
+      {/* Pick a recruiting season */}
       <SelectField label="Year" options={yearOptions} value={year} onChange={setYear} />
 
       {/* How many archived applications are shown */}
       <p className="archive__count">{visibleApplications.length} archived</p>
 
-            {/* One card per archived application, or a message if there are none */}
+      {/* One card per archived application, or a message if there are none */}
       {visibleApplications.length > 0 ? (
         visibleApplications.map((application) => (
           <ApplicationCard
