@@ -60,7 +60,6 @@ describe('POST /api/resumes', () => {
   })
 })
 
-
 describe('POST /api/resumes errors', () => {
   // Only PDFs are accepted, like the form says
   it('responds 400 for a file that is not a PDF', async () => {

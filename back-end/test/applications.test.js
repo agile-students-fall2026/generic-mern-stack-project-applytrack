@@ -23,7 +23,11 @@ async function otherAccountHeader() {
 describe('POST /api/applications', () => {
   // The basic case: sending a company and position creates an application with a new id
   it('creates the application and responds 201 with it', async () => {
-    const res = await request.execute(app).post('/api/applications').set(authHeader()).send({ company: 'Acme', position: 'Intern' })
+    const res = await request
+      .execute(app)
+      .post('/api/applications')
+      .set(authHeader())
+      .send({ company: 'Acme', position: 'Intern' })
     expect(res).to.have.status(201)
     expect(res.body.id).to.match(/^app-/)
     expect(res.body.company).to.equal('Acme')
@@ -32,7 +36,11 @@ describe('POST /api/applications', () => {
 
   // The application is really saved in the database, under the logged-in account
   it('saves the new application in MongoDB for the logged-in user', async () => {
-    const res = await request.execute(app).post('/api/applications').set(authHeader()).send({ company: 'Acme', position: 'Intern' })
+    const res = await request
+      .execute(app)
+      .post('/api/applications')
+      .set(authHeader())
+      .send({ company: 'Acme', position: 'Intern' })
     const saved = await Application.findById(res.body.id)
     expect(saved.company).to.equal('Acme')
     expect(saved.user).to.equal(DEMO_USER_ID)
@@ -40,7 +48,11 @@ describe('POST /api/applications', () => {
 
   // Only company and position are required, so every other field needs a sensible default
   it('fills in defaults for the fields that were left out', async () => {
-    const res = await request.execute(app).post('/api/applications').set(authHeader()).send({ company: 'Acme', position: 'Intern' })
+    const res = await request
+      .execute(app)
+      .post('/api/applications')
+      .set(authHeader())
+      .send({ company: 'Acme', position: 'Intern' })
     expect(res.body.status).to.equal('applied')
     expect(res.body.jobType).to.equal('internship')
     expect(res.body.dateApplied).to.equal(todayString())
@@ -69,7 +81,11 @@ describe('POST /api/applications', () => {
 
   // Spaces typed by accident before or after the text shouldn't be saved
   it('removes extra spaces around the company and position', async () => {
-    const res = await request.execute(app).post('/api/applications').set(authHeader()).send({ company: '  Acme ', position: ' Intern  ' })
+    const res = await request
+      .execute(app)
+      .post('/api/applications')
+      .set(authHeader())
+      .send({ company: '  Acme ', position: ' Intern  ' })
     expect(res.body.company).to.equal('Acme')
     expect(res.body.position).to.equal('Intern')
   })
@@ -85,7 +101,11 @@ describe('POST /api/applications', () => {
 
   // Only spaces counts as empty, so it's rejected too
   it('responds 400 when the position is only spaces', async () => {
-    const res = await request.execute(app).post('/api/applications').set(authHeader()).send({ company: 'Acme', position: '   ' })
+    const res = await request
+      .execute(app)
+      .post('/api/applications')
+      .set(authHeader())
+      .send({ company: 'Acme', position: '   ' })
     expect(res).to.have.status(400)
     expect(res.body.error).to.equal('Position is required')
   })
@@ -178,11 +198,7 @@ describe('GET /api/applications/duplicate', () => {
 
   // The check also looks at applications added since the server started, not only the starting data
   it('finds an application that was just created', async () => {
-    await request
-      .execute(app)
-      .post('/api/applications')
-      .set(authHeader())
-      .send({ company: 'Acme', position: 'Intern' })
+    await request.execute(app).post('/api/applications').set(authHeader()).send({ company: 'Acme', position: 'Intern' })
     const res = await request
       .execute(app)
       .get('/api/applications/duplicate')
@@ -319,7 +335,6 @@ describe('PATCH /api/applications/:id', () => {
   })
 })
 
-
 describe('PATCH /api/applications/:id checks the data with express-validator', () => {
   /** Sends the given changes for app-1 (Stripe) */
   function edit(changes) {
@@ -436,7 +451,10 @@ describe('DELETE /api/applications/:id', () => {
 
   // Someone else can't delete your application: they get 404, and it and its events stay
   it("responds 404 for another account's application and deletes nothing", async () => {
-    const res = await request.execute(app).delete('/api/applications/app-1').set(await otherAccountHeader())
+    const res = await request
+      .execute(app)
+      .delete('/api/applications/app-1')
+      .set(await otherAccountHeader())
     expect(res).to.have.status(404)
     expect(await Application.findById('app-1')).to.not.equal(null)
     expect(await Event.countDocuments({ applicationId: 'app-1' })).to.be.above(0)
