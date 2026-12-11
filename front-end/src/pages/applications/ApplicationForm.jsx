@@ -1,14 +1,6 @@
 import { useState } from 'react'
 import { api } from '../../api'
-import {
-  Button,
-  FileUpload,
-  FormSection,
-  SegmentedControl,
-  SelectField,
-  TextArea,
-  TextField,
-} from '../../components'
+import { Button, FileUpload, FormSection, SegmentedControl, SelectField, TextArea, TextField } from '../../components'
 import { APPLICATION_STATUSES, JOB_TYPES } from '../../constants'
 import { emptyRecruiter } from './applicationFormHelpers'
 import './ApplicationForm.css'
@@ -98,20 +90,10 @@ export default function ApplicationForm({ form, onChange, errors }) {
         />
         <div className="field-row">
           <TextField label="Date applied" type="date" value={form.dateApplied} onChange={update('dateApplied')} />
-          <SelectField
-            label="Status"
-            options={APPLICATION_STATUSES}
-            value={form.status}
-            onChange={update('status')}
-          />
+          <SelectField label="Status" options={APPLICATION_STATUSES} value={form.status} onChange={update('status')} />
         </div>
         <SegmentedControl label="Job type" options={JOB_TYPES} value={form.jobType} onChange={update('jobType')} />
-        <TextField
-          label="Location"
-          placeholder="City, country"
-          value={form.location}
-          onChange={update('location')}
-        />
+        <TextField label="Location" placeholder="City, country" value={form.location} onChange={update('location')} />
         <TextField
           label="Job posting link"
           type="url"
@@ -155,13 +137,7 @@ export default function ApplicationForm({ form, onChange, errors }) {
             />
           </div>
         ))}
-        <Button
-          variant="ghost"
-          size="sm"
-          icon="plus"
-          className="application-form__add-contact"
-          onClick={addRecruiter}
-        >
+        <Button variant="ghost" size="sm" icon="plus" className="application-form__add-contact" onClick={addRecruiter}>
           Add another contact
         </Button>
       </FormSection>
