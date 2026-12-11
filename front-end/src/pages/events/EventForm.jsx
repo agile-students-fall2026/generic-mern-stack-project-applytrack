@@ -1,4 +1,3 @@
-
 import {
   Avatar,
   Button,
@@ -13,13 +12,7 @@ import {
 } from '../../components'
 import { EVENT_TYPES, REMINDER_OPTIONS } from '../../constants'
 
-export default function EventForm({
-  form,
-  onChange,
-  errors = {},
-  applications = [],
-  currentApplication = null,
-}) {
+export default function EventForm({ form, onChange, errors = {}, applications = [], currentApplication = null }) {
   function update(field, value) {
     onChange({
       ...form,
@@ -36,9 +29,7 @@ export default function EventForm({
 
   const types = eventTypes.map((type) => {
     const match = EVENT_TYPES.find(
-      (option) =>
-        option.value === type.value ||
-        option.label.toLowerCase() === type.label.toLowerCase()
+      (option) => option.value === type.value || option.label.toLowerCase() === type.label.toLowerCase(),
     )
 
     return {
@@ -59,27 +50,17 @@ export default function EventForm({
     const company =
       application.company?.name ||
       application.companyName ||
-      (typeof application.company === 'string'
-        ? application.company
-        : '') ||
+      (typeof application.company === 'string' ? application.company : '') ||
       'Company'
 
-    const position =
-      application.position ||
-      application.jobTitle ||
-      application.title ||
-      'Position'
+    const position = application.position || application.jobTitle || application.title || 'Position'
 
     return { company, position }
   }
 
-  const selectedApplication = applications.find(
-    (application) => String(application.id) === String(form.applicationId)
-  )
+  const selectedApplication = applications.find((application) => String(application.id) === String(form.applicationId))
 
-  const currentMatchesSelection =
-    currentApplication &&
-    String(currentApplication.id) === String(form.applicationId)
+  const currentMatchesSelection = currentApplication && String(currentApplication.id) === String(form.applicationId)
 
   const relatedApplication = form.applicationId
     ? selectedApplication || (currentMatchesSelection ? currentApplication : null)
@@ -110,21 +91,13 @@ export default function EventForm({
               />
 
               <div className="event-details__application-info">
-                <p className="event-details__application-name">
-                  {applicationDetails.company}
-                </p>
+                <p className="event-details__application-name">{applicationDetails.company}</p>
 
-                <p className="event-details__application-role">
-                  {applicationDetails.position}
-                </p>
+                <p className="event-details__application-role">{applicationDetails.position}</p>
               </div>
 
               {applicationLinkId ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  to={`/applications/${applicationLinkId}`}
-                >
+                <Button variant="ghost" size="sm" to={`/applications/${applicationLinkId}`}>
                   View
                 </Button>
               ) : null}
@@ -138,12 +111,7 @@ export default function EventForm({
           )}
         </Card>
 
-        <SegmentedControl
-          label="Type"
-          options={types}
-          value={form.type}
-          onChange={(value) => update('type', value)}
-        />
+        <SegmentedControl label="Type" options={types} value={form.type} onChange={(value) => update('type', value)} />
 
         <TextField
           label="Title"
@@ -164,12 +132,7 @@ export default function EventForm({
             error={errors.date}
           />
 
-          <TextField
-            label="Time"
-            type="time"
-            value={form.time}
-            onChange={(value) => update('time', value)}
-          />
+          <TextField label="Time" type="time" value={form.time} onChange={(value) => update('time', value)} />
         </div>
 
         <TextArea

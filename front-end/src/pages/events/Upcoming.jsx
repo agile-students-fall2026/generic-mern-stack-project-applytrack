@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { api } from '../../api'
 import {
@@ -24,10 +23,7 @@ import { parseDate, todayString } from '../../utils/format'
  * Calendar plus 'This week' list.
  */
 async function loadUpcoming() {
-  const [events, applications] = await Promise.all([
-    api.getEvents(),
-    api.getApplications(),
-  ])
+  const [events, applications] = await Promise.all([api.getEvents(), api.getApplications()])
 
   return { events, applications }
 }
@@ -58,12 +54,7 @@ export default function Upcoming() {
 
   const { events, applications } = data
 
-  const applicationsById = Object.fromEntries(
-    applications.map((application) => [
-      application.id,
-      application,
-    ])
-  )
+  const applicationsById = Object.fromEntries(applications.map((application) => [application.id, application]))
 
   // Get events from today through the next 7 days
   const today = todayString()
@@ -77,11 +68,7 @@ export default function Upcoming() {
   ].join('-')
 
   const nextUp = events
-    .filter(
-      (event) =>
-        event.date >= today &&
-        event.date < weekEndString
-    )
+    .filter((event) => event.date >= today && event.date < weekEndString)
     .sort((a, b) => a.date.localeCompare(b.date))
 
   const selectedEvents = selectedDate ? events.filter((event) => event.date === selectedDate) : []
@@ -90,17 +77,7 @@ export default function Upcoming() {
     : ''
 
   return (
-    <Page
-      title="Upcoming"
-      action={
-        <IconButton
-          icon="plus"
-          label="Add event"
-          variant="primary"
-          to="/events/new"
-        />
-      }
-    >
+    <Page title="Upcoming" action={<IconButton icon="plus" label="Add event" variant="primary" to="/events/new" />}>
       <Calendar selectedDate={selectedDate} onSelectDate={handleSelectDate} />
 
       {selectedDate && (
@@ -127,13 +104,7 @@ export default function Upcoming() {
         {nextUp.length > 0 ? (
           <Card padding="none">
             {nextUp.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                application={
-                  applicationsById[event.applicationId]
-                }
-              />
+              <EventCard key={event.id} event={event} application={applicationsById[event.applicationId]} />
             ))}
           </Card>
         ) : (
@@ -143,11 +114,7 @@ export default function Upcoming() {
               title="Nothing coming up"
               message="Deadlines, interviews and follow-ups you add will show up here."
               action={
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  to="/events/new"
-                >
+                <Button variant="secondary" size="sm" to="/events/new">
                   Add event
                 </Button>
               }

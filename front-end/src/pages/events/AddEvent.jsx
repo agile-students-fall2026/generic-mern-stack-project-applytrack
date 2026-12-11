@@ -1,16 +1,7 @@
 import { useState } from 'react'
-import {
-  useNavigate,
-  useSearchParams,
-} from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../api'
-import {
-  Button,
-  ErrorState,
-  LoadingState,
-  Page,
-  SuccessDialog,
-} from '../../components'
+import { Button, ErrorState, LoadingState, Page, SuccessDialog } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import { hasNoErrors, validateRequired } from '../../utils/validation'
 import EventForm from './EventForm'
@@ -23,10 +14,7 @@ export default function AddEvent() {
     loading,
     error,
     reload,
-  } = useApi(
-    () => api.getApplications({ includeArchived: true }),
-    []
-  )
+  } = useApi(() => api.getApplications({ includeArchived: true }), [])
 
   if (loading && !applications) {
     return (
@@ -39,34 +27,20 @@ export default function AddEvent() {
   if (error) {
     return (
       <Page title="Add Follow-up Event" back>
-        <ErrorState
-          message={error.message}
-          onRetry={reload}
-        />
+        <ErrorState message={error.message} onRetry={reload} />
       </Page>
     )
   }
 
-  const requestedApplicationId =
-    searchParams.get('applicationId') || ''
-  const initialApplicationId = applications?.some(
-    (application) => application.id === requestedApplicationId
-  )
+  const requestedApplicationId = searchParams.get('applicationId') || ''
+  const initialApplicationId = applications?.some((application) => application.id === requestedApplicationId)
     ? requestedApplicationId
     : ''
 
-  return (
-    <AddEventForm
-      applications={applications || []}
-      initialApplicationId={initialApplicationId}
-    />
-  )
+  return <AddEventForm applications={applications || []} initialApplicationId={initialApplicationId} />
 }
 
-function AddEventForm({
-  applications,
-  initialApplicationId,
-}) {
+function AddEventForm({ applications, initialApplicationId }) {
   const navigate = useNavigate()
   const [form, setForm] = useState({
     applicationId: String(initialApplicationId),
@@ -122,9 +96,7 @@ function AddEventForm({
       setSavedEventId(created.id)
       setSaved(true)
     } catch (err) {
-      setSaveError(
-        err.message || 'Could not save event. Please try again.'
-      )
+      setSaveError(err.message || 'Could not save event. Please try again.')
     } finally {
       setSaving(false)
     }
@@ -135,22 +107,13 @@ function AddEventForm({
       title="Add Follow-up Event"
       back
       footer={
-        <Button
-          fullWidth
-          loading={saving}
-          onClick={handleSave}
-        >
+        <Button fullWidth loading={saving} onClick={handleSave}>
           Save event
         </Button>
       }
     >
       <div className="edit-event-page">
-        <EventForm
-          form={form}
-          onChange={handleFormChange}
-          errors={shownErrors}
-          applications={applications}
-        />
+        <EventForm form={form} onChange={handleFormChange} errors={shownErrors} applications={applications} />
 
         {saveError && (
           <p className="edit-event__error" role="alert">
@@ -163,9 +126,7 @@ function AddEventForm({
         open={saved}
         title="Event saved"
         message="Your event has been added."
-        onDone={() =>
-          navigate(savedEventId ? `/events/${savedEventId}` : '/upcoming', { replace: true })
-        }
+        onDone={() => navigate(savedEventId ? `/events/${savedEventId}` : '/upcoming', { replace: true })}
       />
     </Page>
   )
