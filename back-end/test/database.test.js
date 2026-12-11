@@ -119,7 +119,10 @@ describe('validate() middleware', () => {
   })
 
   it('refuses an object where text should be', async () => {
-    const res = await request.execute(testApp).post('/things').send({ name: { $gt: '' } })
+    const res = await request
+      .execute(testApp)
+      .post('/things')
+      .send({ name: { $gt: '' } })
     expect(res).to.have.status(400)
   })
 })

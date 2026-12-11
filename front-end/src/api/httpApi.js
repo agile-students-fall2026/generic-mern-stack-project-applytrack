@@ -225,13 +225,12 @@ export const httpApi = {
   getNotificationSettings: () => request('GET', '/users/me/notification-settings'),
   updateNotificationSettings: (changes) => request('PATCH', '/users/me/notification-settings', changes),
 
-
-  
   /* ===================== Statistics (Ryan: #77) ===================== */
   getStatistics: () => request('GET', '/statistics'),
 
   /* ===================== Events (Ryan: #74, #76) ===================== */
-  getEvents: ({ applicationId } = {}) => request('GET', applicationId ? `/events?applicationId=${encodeURIComponent(applicationId)}` : '/events'),
+  getEvents: ({ applicationId } = {}) =>
+    request('GET', applicationId ? `/events?applicationId=${encodeURIComponent(applicationId)}` : '/events'),
   getEvent: (id) => request('GET', `/events/${id}`),
   createEvent: (event) => request('POST', '/events', event),
   updateEvent: (id, changes) => request('PATCH', `/events/${id}`, changes),

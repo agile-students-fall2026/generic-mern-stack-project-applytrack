@@ -34,7 +34,11 @@ describe('PATCH /api/users/me', () => {
       .set(authHeader())
       .send({ fullName: '  Alex M. ', email: 'alex@new.example', avatarUrl: 'data:image/jpeg;base64,abc' })
     expect(res).to.have.status(200)
-    expect(res.body).to.include({ fullName: 'Alex M.', email: 'alex@new.example', avatarUrl: 'data:image/jpeg;base64,abc' })
+    expect(res.body).to.include({
+      fullName: 'Alex M.',
+      email: 'alex@new.example',
+      avatarUrl: 'data:image/jpeg;base64,abc',
+    })
     expect((await demoUser()).email).to.equal('alex@new.example') // saved in the database
   })
 
@@ -44,7 +48,10 @@ describe('PATCH /api/users/me', () => {
   })
 
   it('rejects an empty name or invalid email, and changes nothing', async () => {
-    const emptyName = await api().patch('/api/users/me').set(authHeader()).send({ fullName: ' ', email: 'ok@example.com' })
+    const emptyName = await api()
+      .patch('/api/users/me')
+      .set(authHeader())
+      .send({ fullName: ' ', email: 'ok@example.com' })
     expect(emptyName).to.have.status(400)
     expect((await demoUser()).email).to.equal('alex.morgan@university.example')
 
@@ -59,7 +66,9 @@ describe('PATCH /api/users/me', () => {
   })
 
   it("rejects another account's email but allows keeping your own", async () => {
-    const signup = await api().post('/api/auth/signup').send({ fullName: 'Sam', email: 'sam@example.com', password: 'longenough' })
+    const signup = await api()
+      .post('/api/auth/signup')
+      .send({ fullName: 'Sam', email: 'sam@example.com', password: 'longenough' })
     const samHeader = { Authorization: `Bearer ${signup.body.token}` }
 
     const taken = await api().patch('/api/users/me').set(samHeader).send({ email: 'ALEX.MORGAN@university.example' })
@@ -78,8 +87,12 @@ describe('PATCH /api/users/me/password', () => {
       .send({ currentPassword: 'password123', newPassword: 'brand-new-pass' })
     expect(res).to.have.status(200)
 
-    const oldLogin = await api().post('/api/auth/login').send({ email: 'alex.morgan@university.example', password: 'password123' })
-    const newLogin = await api().post('/api/auth/login').send({ email: 'alex.morgan@university.example', password: 'brand-new-pass' })
+    const oldLogin = await api()
+      .post('/api/auth/login')
+      .send({ email: 'alex.morgan@university.example', password: 'password123' })
+    const newLogin = await api()
+      .post('/api/auth/login')
+      .send({ email: 'alex.morgan@university.example', password: 'brand-new-pass' })
     expect(oldLogin).to.have.status(401)
     expect(newLogin).to.have.status(200)
   })
@@ -94,7 +107,10 @@ describe('PATCH /api/users/me/password', () => {
   })
 
   it('rejects a new password that is too short', async () => {
-    const res = await api().patch('/api/users/me/password').set(authHeader()).send({ currentPassword: 'password123', newPassword: 'short' })
+    const res = await api()
+      .patch('/api/users/me/password')
+      .set(authHeader())
+      .send({ currentPassword: 'password123', newPassword: 'short' })
     expect(res).to.have.status(400)
     expect(res.body.error).to.include('8 characters')
   })
@@ -102,8 +118,12 @@ describe('PATCH /api/users/me/password', () => {
 
 describe('DELETE /api/users/me (another account)', () => {
   it("does not touch other accounts' data", async () => {
-    const signup = await api().post('/api/auth/signup').send({ fullName: 'Sam', email: 'sam@example.com', password: 'longenough' })
-    await api().delete('/api/users/me').set({ Authorization: `Bearer ${signup.body.token}` })
+    const signup = await api()
+      .post('/api/auth/signup')
+      .send({ fullName: 'Sam', email: 'sam@example.com', password: 'longenough' })
+    await api()
+      .delete('/api/users/me')
+      .set({ Authorization: `Bearer ${signup.body.token}` })
     expect(await demoUser()).to.not.equal(null)
     expect(await Application.countDocuments({ user: DEMO_USER_ID })).to.be.above(0)
     expect(await Event.countDocuments({ user: DEMO_USER_ID })).to.be.above(0)
@@ -122,7 +142,9 @@ describe('DELETE /api/users/me', () => {
     const afterwards = await api().get('/api/users/me').set(header)
     expect(afterwards).to.have.status(401)
 
-    const login = await api().post('/api/auth/login').send({ email: 'alex.morgan@university.example', password: 'password123' })
+    const login = await api()
+      .post('/api/auth/login')
+      .send({ email: 'alex.morgan@university.example', password: 'password123' })
     expect(login).to.have.status(401)
   })
 })

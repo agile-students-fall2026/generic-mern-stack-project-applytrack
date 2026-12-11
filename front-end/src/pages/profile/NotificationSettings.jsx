@@ -20,10 +20,13 @@ import { useApi } from '../../hooks/useApi'
  */
 export default function NotificationSettings() {
   const navigate = useNavigate()
-  const { data: settings, setData: setSettings, loading, error, reload } = useApi(
-    () => api.getNotificationSettings(),
-    [],
-  )
+  const {
+    data: settings,
+    setData: setSettings,
+    loading,
+    error,
+    reload,
+  } = useApi(() => api.getNotificationSettings(), [])
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [saved, setSaved] = useState(false)

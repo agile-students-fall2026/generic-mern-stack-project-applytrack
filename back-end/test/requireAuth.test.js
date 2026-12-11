@@ -11,7 +11,8 @@ import { authHeader, DEMO_USER_ID } from './helpers.js'
 use(chaiHttp)
 
 // Any private route works for these tests; this one creates an application when allowed in.
-const privateRequest = () => request.execute(app).post('/api/applications').send({ company: 'Acme', position: 'Intern' })
+const privateRequest = () =>
+  request.execute(app).post('/api/applications').send({ company: 'Acme', position: 'Intern' })
 
 describe('requireAuth (protecting private routes)', () => {
   it('lets a request with a valid token through', async () => {

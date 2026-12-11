@@ -46,7 +46,6 @@ function findEvent(data, id) {
   return event
 }
 
-
 function findInterviewRoundForEvent(data, event) {
   if (event.type !== 'interview' || !event.applicationId) return null
 
@@ -55,9 +54,7 @@ function findInterviewRoundForEvent(data, event) {
 
   const round =
     application.interviewRounds.find((item) => event.roundId && item.id === event.roundId) ||
-    application.interviewRounds.find(
-      (item) => item.name === event.title && item.date === event.date,
-    ) ||
+    application.interviewRounds.find((item) => item.name === event.title && item.date === event.date) ||
     null
 
   return round ? { application, round } : null

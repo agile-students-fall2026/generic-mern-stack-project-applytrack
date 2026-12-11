@@ -34,12 +34,7 @@ import {
   ThemeToggle,
 } from '../../components'
 import { ICON_NAMES } from '../../components/Icon/icons'
-import {
-  APPLICATION_STATUSES,
-  EXPORT_FORMATS,
-  JOB_TYPES,
-  SORT_OPTIONS,
-} from '../../constants'
+import { APPLICATION_STATUSES, EXPORT_FORMATS, JOB_TYPES, SORT_OPTIONS } from '../../constants'
 import { useApi } from '../../hooks/useApi'
 import './ComponentGallery.css'
 
@@ -185,7 +180,11 @@ export default function ComponentGallery() {
           <ErrorState message="Couldn't load applications." onRetry={() => {}} />
         </Card>
         <Card>
-          <EmptyState icon="briefcase" title="No applications yet" message="Add your first application to start tracking it." />
+          <EmptyState
+            icon="briefcase"
+            title="No applications yet"
+            message="Add your first application to start tracking it."
+          />
         </Card>
       </GallerySection>
 

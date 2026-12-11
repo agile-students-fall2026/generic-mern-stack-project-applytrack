@@ -27,7 +27,9 @@ export function passwordMatches(password, hash) {
 
 /** Emails are compared without caring about upper/lower case or spaces around them. */
 export function normalizeEmail(email) {
-  return String(email ?? '').trim().toLowerCase()
+  return String(email ?? '')
+    .trim()
+    .toLowerCase()
 }
 
 /** The user with this email, or null. The User model saves emails in lower case, so this ignores case. */
