@@ -106,7 +106,7 @@ router.get('/me/notification-settings', (req, res) => {
  * 200 -> all the settings after the change
  */
 // The on/off switches on the Notification Settings page
-const REMINDER_SWITCHES = ['deadlineReminders', 'interviewReminders', 'followUpReminders']
+const REMINDER_SWITCHES = ['deadlineReminders', 'interviewReminders', 'followUpReminders', 'weeklySummary']
 
 router.patch(
   '/me/notification-settings',

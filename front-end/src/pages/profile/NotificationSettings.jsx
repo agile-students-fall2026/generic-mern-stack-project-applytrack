@@ -63,29 +63,40 @@ export default function NotificationSettings() {
       {error && <ErrorState message={error.message} onRetry={reload} />}
 
       {settings && (
-        <FormSection title="Remind me about">
-          <Switch
-            label="Deadlines"
-            checked={settings.deadlineReminders}
-            onChange={(value) => update('deadlineReminders', value)}
-          />
-          <Switch
-            label="Interviews"
-            checked={settings.interviewReminders}
-            onChange={(value) => update('interviewReminders', value)}
-          />
-          <Switch
-            label="Follow-ups"
-            checked={settings.followUpReminders}
-            onChange={(value) => update('followUpReminders', value)}
-          />
-          <SelectField
-            label="Default reminder time"
-            options={REMINDER_OPTIONS}
-            value={settings.defaultReminder}
-            onChange={(value) => update('defaultReminder', value)}
-          />
-        </FormSection>
+        <>
+          <FormSection title="Remind me about">
+            <Switch
+              label="Deadlines"
+              checked={settings.deadlineReminders}
+              onChange={(value) => update('deadlineReminders', value)}
+            />
+            <Switch
+              label="Interviews"
+              checked={settings.interviewReminders}
+              onChange={(value) => update('interviewReminders', value)}
+            />
+            <Switch
+              label="Follow-ups"
+              checked={settings.followUpReminders}
+              onChange={(value) => update('followUpReminders', value)}
+            />
+            <SelectField
+              label="Default reminder time"
+              options={REMINDER_OPTIONS}
+              value={settings.defaultReminder}
+              onChange={(value) => update('defaultReminder', value)}
+            />
+          </FormSection>
+
+          <FormSection title="Email">
+            <Switch
+              label="Weekly summary"
+              description="Every Monday morning: your interviews and deadlines for the week ahead"
+              checked={Boolean(settings.weeklySummary)}
+              onChange={(value) => update('weeklySummary', value)}
+            />
+          </FormSection>
+        </>
       )}
 
       <SuccessDialog
