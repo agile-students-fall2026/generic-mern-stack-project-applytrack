@@ -204,7 +204,11 @@ export default function ApplicationDetails() {
 
       {/* Offer summary, or a link to add the offer */}
       <section className="application-details__section">
-        <SectionHeader title="Offer" />
+        <SectionHeader
+          title="Offer"
+          actionLabel={application.offer ? 'Compare offers' : undefined}
+          actionTo={application.offer ? '/offers/compare' : undefined}
+        />
         <Card padding="none">
           {application.offer ? (
             <ListRow

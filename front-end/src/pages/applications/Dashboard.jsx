@@ -80,6 +80,8 @@ export default function Dashboard() {
   // Put a saved application back in the list, e.g. right after starring it
   const updateApplication = (updated) =>
     setData((list) => list.map((item) => (item.id === updated.id ? updated : item)))
+  // How many current applications have an offer (the Compare offers button shows from 2)
+  const offerCount = applications.filter((application) => application.offer).length
   // Search text in lowercase, so "stripe" also finds "Stripe"
   const query = search.trim().toLowerCase()
   // Only the applications that match both the search and the selected status
@@ -138,8 +140,13 @@ export default function Dashboard() {
         <EmptyState title="No applications match" message="Try a different search or status." />
       )}
 
-      {/* Link to the archived applications */}
+      {/* Links to the archived applications and, with 2 or more offers, the offer comparison */}
       <div className="dashboard__archived">
+        {offerCount >= 2 && (
+          <Button variant="ghost" size="sm" icon="briefcase" to="/offers/compare">
+            Compare offers
+          </Button>
+        )}
         <Button variant="ghost" size="sm" icon="archive" to="/archive">
           View archived
         </Button>
