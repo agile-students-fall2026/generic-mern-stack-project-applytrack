@@ -99,6 +99,24 @@ router.get('/duplicate', async (req, res) => {
 })
 
 /**
+ * GET /api/applications/offers  (Estifanos, front-end: getOffers)
+ * Query: ?all=true also includes archived applications and declined offers
+ * 200 -> this user's applications that have an offer, soonest respond-by date first
+ */
+router.get('/offers', async (req, res) => {
+  const filter = { user: req.user.id, offer: { $ne: null } }
+  if (req.query.all !== 'true') {
+    filter.archived = false
+    filter['offer.decision'] = { $ne: 'declined' }
+  }
+
+  const applications = await Application.find(filter)
+  // Soonest respond-by date first; offers without one go last
+  applications.sort((a, b) => (a.offer.respondBy || '9999').localeCompare(b.offer.respondBy || '9999'))
+  res.json(applications)
+})
+
+/**
  * GET /api/applications/:id  (Estifanos #39 and #67, front-end: getApplication)
  * 200 -> the application. 404 not found.
  */
