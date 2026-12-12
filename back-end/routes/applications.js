@@ -210,7 +210,6 @@ router.post(
     })
     await syncApplyByEvent(application, req.user) // a saved job with an apply-by date gets a deadline event
     res.status(201).json(application)
-    res.status(201).json(application)
   },
 )
 
