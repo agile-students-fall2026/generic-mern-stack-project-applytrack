@@ -17,9 +17,10 @@ import { useState } from 'react'
 import { StarButton } from './StarButton'
 import './Dashboard.css'
 
-// "All" plus one chip per status, using the short labels (e.g. "OA")
+// "All", "Starred", then one chip per status, using the short labels (e.g. "OA")
 const STATUS_FILTERS = [
   { value: 'all', label: 'All' },
+  { value: 'starred', label: 'Starred' },
   ...APPLICATION_STATUSES.map((status) => ({ value: status.value, label: status.shortLabel })),
 ]
 
@@ -35,7 +36,12 @@ function sortApplications(list, sortBy) {
   if (sortBy === 'status') sorted.sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status))
   return sorted
 }
-
+// Whether an application fits the selected chip: all, starred only, or one status
+function matchesChip(application, chip) {
+  if (chip === 'all') return true
+  if (chip === 'starred') return application.starred
+  return application.status === chip
+}
 // Dashboard screen: lists all current (not archived) applications
 export default function Dashboard() {
   // Load the applications and track loading/error state
@@ -80,7 +86,7 @@ export default function Dashboard() {
   const visibleApplications = sortApplications(
     applications.filter(
       (application) =>
-        (statusFilter === 'all' || application.status === statusFilter) &&
+        matchesChip(application, statusFilter) &&
         (application.company.toLowerCase().includes(query) || application.position.toLowerCase().includes(query)),
     ),
     sortBy,
