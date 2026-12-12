@@ -205,6 +205,7 @@ export const httpApi = {
   unarchiveApplication: (id) => request('POST', `/applications/${id}/unarchive`),
   saveOffer: (id, offer) => request('PUT', `/applications/${id}/offer`, offer),
   toggleStar: (id, starred) => request('PATCH', `/applications/${id}/star`, { starred }),
+  getOffers: ({ all = false } = {}) => request('GET', `/applications/offers${all ? '?all=true' : ''}`),
 
   // applications: add, edit, delete, duplicate check (Bertin: #1, #43, #46, #17)
   createApplication: (fields) => request('POST', '/applications', fields),
