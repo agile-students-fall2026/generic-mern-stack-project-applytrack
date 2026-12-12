@@ -82,3 +82,24 @@ describe('PATCH /api/users/me/notification-settings (#75)', () => {
     expect(res).to.have.status(401)
   })
 })
+
+describe('weekly summary setting', () => {
+  it('is off by default', async () => {
+    const res = await request.execute(app).get(ROUTE).set(authHeader())
+    expect(res.body.weeklySummary).to.equal(false)
+  })
+
+  it('can be turned on, and stays on', async () => {
+    const res = await request.execute(app).patch(ROUTE).set(authHeader()).send({ weeklySummary: true })
+    expect(res).to.have.status(200)
+    expect(res.body.weeklySummary).to.equal(true)
+
+    const saved = await request.execute(app).get(ROUTE).set(authHeader())
+    expect(saved.body.weeklySummary).to.equal(true)
+  })
+
+  it('responds 400 when it is not true or false', async () => {
+    const res = await request.execute(app).patch(ROUTE).set(authHeader()).send({ weeklySummary: 'yes' })
+    expect(res).to.have.status(400)
+  })
+})
