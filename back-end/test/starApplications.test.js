@@ -6,6 +6,7 @@ import { expect, use } from 'chai'
 import chaiHttp, { request } from 'chai-http'
 import app from '../app.js'
 import { authHeader } from './helpers.js'
+import { buildCsv } from '../utils/exportFile.js'
 
 use(chaiHttp)
 
@@ -76,5 +77,18 @@ describe('PATCH /api/applications/:id/star', () => {
   it('responds 401 when not logged in', async () => {
     const res = await request.execute(app).patch('/api/applications/app-1/star').send({ starred: true })
     expect(res).to.have.status(401)
+  })
+})
+
+describe('Starred in the CSV export', () => {
+  it('adds a Starred column with Yes or No', () => {
+    const lines = buildCsv([
+      { company: 'Stripe', position: 'Intern', starred: true },
+      { company: 'Figma', position: 'Intern' },
+    ]).split('\r\n')
+    const column = lines[0].split(',').indexOf('"Starred"')
+    expect(column).to.be.above(-1)
+    expect(lines[1].split(',')[column]).to.equal('"Yes"')
+    expect(lines[2].split(',')[column]).to.equal('"No"')
   })
 })

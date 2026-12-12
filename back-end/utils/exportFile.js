@@ -14,6 +14,7 @@ const EXPORT_COLUMNS = [
   { header: 'Status', value: (item) => STATUS_LABELS[item.status] },
   { header: 'Date applied', value: (item) => item.dateApplied },
   { header: 'Archived', value: (item) => (item.archived ? 'Yes' : 'No') },
+  { header: 'Starred', value: (item) => (item.starred ? 'Yes' : 'No') },
   { header: 'Job posting', value: (item) => item.jobPostingUrl },
   { header: 'Recruiter', value: (item) => item.recruiters?.[0]?.name },
   { header: 'Recruiter email', value: (item) => item.recruiters?.[0]?.email },
