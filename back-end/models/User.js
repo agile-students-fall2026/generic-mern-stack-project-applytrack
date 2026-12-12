@@ -26,6 +26,7 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true }, // bcrypt hash, never the password itself
     avatarUrl: { type: String, default: '' },
     notificationSettings: { type: notificationSettingsSchema, default: () => ({}) },
+    lastWeeklySummaryAt: { type: Date, default: null }, // when the weekly summary email was last sent
   },
   {
     timestamps: true, // adds createdAt and updatedAt
