@@ -5,6 +5,7 @@ import app from './app.js'
 import { connectToDatabase } from './db.js'
 import cron from 'node-cron'
 import { sendDueReminders } from './jobs/reminderJob.js'
+import { sendWeeklySummaries } from './jobs/weeklySummaryJob.js'
 
 // The port to listen on: from the command line (npm run dev -- 4000), then .env (PORT=4000), then 3000
 const PORT = process.argv[2] || process.env.PORT || 3000
@@ -32,3 +33,12 @@ function runReminderJob() {
 }
 runReminderJob()
 cron.schedule('*/15 * * * *', runReminderJob)
+
+// Email the weekly summary every Monday at 8:00 to users who turned it on (jobs/weeklySummaryJob.js)
+cron.schedule('0 8 * * 1', () => {
+  sendWeeklySummaries()
+    .then((sent) => {
+      if (sent > 0) console.log(`Sent ${sent} weekly summary email(s)`)
+    })
+    .catch((error) => console.error(`Weekly summary emails failed: ${error.message}`))
+})
