@@ -218,6 +218,27 @@ router.post('/:id/archive', (req, res) => setArchived(req, res, true))
 router.post('/:id/unarchive', (req, res) => setArchived(req, res, false))
 
 /**
+ * PATCH /api/applications/:id/star  (Estifanos, front-end: toggleStar)
+ * Body: { starred: true | false }
+ * 200 -> the updated application. 400 starred is not true/false. 404 not found.
+ */
+router.patch(
+  '/:id/star',
+  validate(
+    body('starred')
+      .custom((value) => typeof value === 'boolean')
+      .withMessage('Starred must be true or false'),
+  ),
+  async (req, res) => {
+    const application = await Application.findOne({ _id: req.params.id, user: req.user.id })
+    if (!application) throw httpError(404, 'Application not found')
+    application.starred = req.body.starred
+    await application.save()
+    res.json(application)
+  },
+)
+
+/**
  * PUT /api/applications/:id/offer  (Estifanos #16, front-end: saveOffer)
  * Body: any of { baseSalary, signingBonus, startDate, location, respondBy, remindBefore, decision }
  * 200 -> the updated application. 404 not found.

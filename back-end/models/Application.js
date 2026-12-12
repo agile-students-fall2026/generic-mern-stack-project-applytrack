@@ -69,6 +69,7 @@ const applicationSchema = new mongoose.Schema(
     resume: { type: mongoose.Schema.Types.Mixed, default: null }, // { fileName, url, uploadedAt } or null
     notes: { type: String, default: '' },
     archived: { type: Boolean, default: false },
+    starred: { type: Boolean, default: false }, // starred favorites
     statusHistory: { type: [statusChangeSchema], default: [] },
     interviewRounds: { type: [interviewRoundSchema], default: [] },
     offer: { type: offerSchema, default: null },
