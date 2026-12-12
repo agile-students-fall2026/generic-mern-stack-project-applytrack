@@ -53,8 +53,10 @@ export default function Archive() {
   }
 
   // Every year that has an archived application, newest first
-  const years = [...new Set(applications.map((application) => application.dateApplied.slice(0, 4)))].sort().reverse()
-  // Dropdown options: "All years" plus one per year
+  // (saved jobs have no date applied, so they don't add a year and only show under "All years")
+  const years = [...new Set(applications.map((application) => application.dateApplied.slice(0, 4)).filter(Boolean))]
+    .sort()
+    .reverse() // Dropdown options: "All years" plus one per year
   const yearOptions = [{ value: 'all', label: 'All years' }, ...years.map((value) => ({ value, label: value }))]
   // Only the applications from the selected year
   const visibleApplications =

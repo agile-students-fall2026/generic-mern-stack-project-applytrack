@@ -25,6 +25,15 @@ export function formatShortDate(value) {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
+/**
+ * The date line shown for an application: "Applied Oct 18", or for a saved job "Apply by Oct 25"
+ * ("Not applied yet" when it has no deadline). Pass formatDate to include the year.
+ */
+export function applicationDateText(application, format = formatShortDate) {
+  if (application.status !== 'saved') return `Applied ${format(application.dateApplied)}`
+  return application.applyBy ? `Apply by ${format(application.applyBy)}` : 'Not applied yet'
+}
+
 /** "2026-10-18" -> { month: "OCT", day: "18" }, for calendar-style date tiles */
 export function formatDateTile(value) {
   const date = parseDate(value)

@@ -17,7 +17,7 @@ import {
 } from '../../components'
 import { APPLICATION_STATUSES, getLabel, getStatus, JOB_TYPES, OFFER_DECISIONS } from '../../constants'
 import { useApi } from '../../hooks/useApi'
-import { formatDate, todayString } from '../../utils/format'
+import { applicationDateText, formatDate, todayString } from '../../utils/format'
 import DeleteApplicationButton from './DeleteApplicationButton'
 import { StarButton } from './StarButton'
 import './ApplicationDetails.css'
@@ -112,7 +112,7 @@ export default function ApplicationDetails() {
             <h2 className="application-details__company">{application.company}</h2>
             <p className="application-details__position">{application.position}</p>
             {details && <p className="application-details__meta">{details}</p>}
-            <p className="application-details__meta">Applied {formatDate(application.dateApplied)}</p>
+            <p className="application-details__meta">{applicationDateText(application, formatDate)}</p>
           </div>
           <StarButton
             application={application}

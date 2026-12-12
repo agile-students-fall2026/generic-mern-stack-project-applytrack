@@ -27,11 +27,17 @@ const STATUS_FILTERS = [
 // Statuses in pipeline order, used when sorting by status
 const STATUS_ORDER = APPLICATION_STATUSES.map((status) => status.value)
 
+// Compare two applications by date applied. Saved jobs have no date applied, so they always go last.
+function compareByDate(a, b, newestFirst) {
+  if (!a.dateApplied || !b.dateApplied) return !a.dateApplied - !b.dateApplied
+  return newestFirst ? b.dateApplied.localeCompare(a.dateApplied) : a.dateApplied.localeCompare(b.dateApplied)
+}
+
 // Return a sorted copy of the list for the chosen sort option
 function sortApplications(list, sortBy) {
   const sorted = [...list]
-  if (sortBy === 'newest') sorted.sort((a, b) => b.dateApplied.localeCompare(a.dateApplied))
-  if (sortBy === 'oldest') sorted.sort((a, b) => a.dateApplied.localeCompare(b.dateApplied))
+  if (sortBy === 'newest') sorted.sort((a, b) => compareByDate(a, b, true))
+  if (sortBy === 'oldest') sorted.sort((a, b) => compareByDate(a, b, false))
   if (sortBy === 'company') sorted.sort((a, b) => a.company.localeCompare(b.company))
   if (sortBy === 'status') sorted.sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status))
   return sorted

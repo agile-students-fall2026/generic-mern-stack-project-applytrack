@@ -26,7 +26,7 @@ export default function ApplicationForm({ form, onChange, errors }) {
       onChange({ ...form, [field]: value })
     }
   }
-  
+
   // Changing the status. A saved job that's now applied to gets today as its date applied, so the field isn't empty.
   function handleStatusChange(status) {
     const dateApplied = status !== 'saved' && !form.dateApplied ? todayString() : form.dateApplied

@@ -61,8 +61,11 @@ export default function Home() {
   // events come back soonest first; keep the ones from today onward
   const today = todayString()
   const nextUp = events.filter((event) => event.date >= today).slice(0, NEXT_UP_COUNT)
-  const recent = [...applications].sort((a, b) => b.dateApplied.localeCompare(a.dateApplied)).slice(0, RECENT_COUNT)
-
+  // Most recently applied first; saved jobs haven't been applied to yet, so they're left out
+  const recent = applications
+    .filter((application) => application.status !== 'saved')
+    .sort((a, b) => b.dateApplied.localeCompare(a.dateApplied))
+    .slice(0, RECENT_COUNT)
   return (
     <Page
       title={`Hi, ${firstName}`}
