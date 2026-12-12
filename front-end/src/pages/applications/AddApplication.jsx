@@ -4,12 +4,7 @@ import { api } from '../../api'
 import { Button, Modal, Page, SuccessDialog } from '../../components'
 import { formatDate, todayString } from '../../utils/format'
 import ApplicationForm from './ApplicationForm'
-import {
-  emptyRecruiter,
-  getApplicationErrors,
-  isApplicationValid,
-  removeEmptyRecruiters,
-} from './applicationFormHelpers'
+import { emptyRecruiter, getApplicationErrors, isApplicationValid, prepareApplication } from './applicationFormHelpers'
 
 /**
  * Add Application screen.
@@ -24,6 +19,7 @@ export default function AddApplication() {
     company: '',
     position: '',
     dateApplied: todayString(),
+    applyBy: '',
     status: 'applied',
     jobType: 'internship',
     location: '',
@@ -44,7 +40,7 @@ export default function AddApplication() {
 
   // Sends the application to the api and shows the "Application saved" pop-up
   async function saveApplication() {
-    await api.createApplication({ ...form, recruiters: removeEmptyRecruiters(form.recruiters) })
+    await api.createApplication(prepareApplication(form))
     setSaved(true)
   }
 

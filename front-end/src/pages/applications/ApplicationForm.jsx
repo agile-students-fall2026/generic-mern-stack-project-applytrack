@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api } from '../../api'
 import { Button, FileUpload, FormSection, SegmentedControl, SelectField, TextArea, TextField } from '../../components'
 import { APPLICATION_STATUSES, JOB_TYPES } from '../../constants'
+import { todayString } from '../../utils/format'
 import { emptyRecruiter } from './applicationFormHelpers'
 import './ApplicationForm.css'
 
@@ -24,6 +25,12 @@ export default function ApplicationForm({ form, onChange, errors }) {
     return (value) => {
       onChange({ ...form, [field]: value })
     }
+  }
+  
+  // Changing the status. A saved job that's now applied to gets today as its date applied, so the field isn't empty.
+  function handleStatusChange(status) {
+    const dateApplied = status !== 'saved' && !form.dateApplied ? todayString() : form.dateApplied
+    onChange({ ...form, status, dateApplied })
   }
 
   // Returns a function that updates one field of one recruiter, e.g. updateRecruiter(0, 'name')
@@ -89,8 +96,18 @@ export default function ApplicationForm({ form, onChange, errors }) {
           error={errors.position}
         />
         <div className="field-row">
-          <TextField label="Date applied" type="date" value={form.dateApplied} onChange={update('dateApplied')} />
-          <SelectField label="Status" options={APPLICATION_STATUSES} value={form.status} onChange={update('status')} />
+          {/* A saved job hasn't been applied to yet, so it asks for the deadline instead of the date applied */}
+          {form.status === 'saved' ? (
+            <TextField label="Apply by" type="date" value={form.applyBy} onChange={update('applyBy')} />
+          ) : (
+            <TextField label="Date applied" type="date" value={form.dateApplied} onChange={update('dateApplied')} />
+          )}
+          <SelectField
+            label="Status"
+            options={APPLICATION_STATUSES}
+            value={form.status}
+            onChange={handleStatusChange}
+          />
         </div>
         <SegmentedControl label="Job type" options={JOB_TYPES} value={form.jobType} onChange={update('jobType')} />
         <TextField label="Location" placeholder="City, country" value={form.location} onChange={update('location')} />
