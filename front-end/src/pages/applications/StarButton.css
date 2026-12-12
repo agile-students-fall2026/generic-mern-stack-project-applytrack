@@ -1,0 +1,35 @@
+.star-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text-subtle);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.star-button:hover {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+
+/* Starred: filled star in the strongest theme color */
+.star-button--on {
+  color: var(--color-primary);
+}
+
+.star-button--on svg {
+  fill: currentColor;
+}
+
+.star-button:disabled {
+  opacity: 0.6;
+}

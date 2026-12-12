@@ -19,6 +19,7 @@ import { APPLICATION_STATUSES, getLabel, getStatus, JOB_TYPES, OFFER_DECISIONS }
 import { useApi } from '../../hooks/useApi'
 import { formatDate, todayString } from '../../utils/format'
 import DeleteApplicationButton from './DeleteApplicationButton'
+import { StarButton } from './StarButton'
 import './ApplicationDetails.css'
 
 // Load the application and its events at the same time
@@ -113,6 +114,10 @@ export default function ApplicationDetails() {
             {details && <p className="application-details__meta">{details}</p>}
             <p className="application-details__meta">Applied {formatDate(application.dateApplied)}</p>
           </div>
+          <StarButton
+            application={application}
+            onChange={(updated) => setData((current) => ({ ...current, application: updated }))}
+          />
         </div>
         <div className="application-details__status-row">
           <StatusBadge status={application.status} />

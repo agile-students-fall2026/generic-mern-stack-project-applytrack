@@ -14,6 +14,7 @@ import {
 import { APPLICATION_STATUSES, getLabel, SORT_OPTIONS } from '../../constants'
 import { useApi } from '../../hooks/useApi'
 import { useState } from 'react'
+import { StarButton } from './StarButton'
 import './Dashboard.css'
 
 // "All" plus one chip per status, using the short labels (e.g. "OA")
@@ -38,7 +39,7 @@ function sortApplications(list, sortBy) {
 // Dashboard screen: lists all current (not archived) applications
 export default function Dashboard() {
   // Load the applications and track loading/error state
-  const { data: applications, loading, error, reload } = useApi(() => api.getApplications(), [])
+  const { data: applications, setData, loading, error, reload } = useApi(() => api.getApplications(), [])
 
   // Which status chip is selected
   const [statusFilter, setStatusFilter] = useState('all')
@@ -70,7 +71,9 @@ export default function Dashboard() {
       </Page>
     )
   }
-
+  // Put a saved application back in the list, e.g. right after starring it
+  const updateApplication = (updated) =>
+    setData((list) => list.map((item) => (item.id === updated.id ? updated : item)))
   // Search text in lowercase, so "stripe" also finds "Stripe"
   const query = search.trim().toLowerCase()
   // Only the applications that match both the search and the selected status
@@ -118,7 +121,13 @@ export default function Dashboard() {
 
       {/* One card per matching application, or a message if there are none */}
       {visibleApplications.length > 0 ? (
-        visibleApplications.map((application) => <ApplicationCard key={application.id} application={application} />)
+        visibleApplications.map((application) => (
+          <ApplicationCard
+            key={application.id}
+            application={application}
+            action={<StarButton application={application} onChange={updateApplication} />}
+          />
+        ))
       ) : (
         <EmptyState title="No applications match" message="Try a different search or status." />
       )}
