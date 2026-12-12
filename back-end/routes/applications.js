@@ -68,6 +68,48 @@ function normalize(text) {
 }
 
 /**
+ * Keeps the deadline event of a saved job in step with its apply-by date.
+ * Saved with an apply-by date: creates the event, or updates its title and date.
+ * Otherwise (no date, or no longer saved): deletes the event.
+ */
+async function syncApplyByEvent(application, user) {
+  const event = application.applyByEventId
+    ? await Event.findOne({ _id: application.applyByEventId, user: user.id })
+    : null
+
+  // No event needed: remove the old one, if there is one
+  if (application.status !== 'saved' || !application.applyBy) {
+    if (event) await event.deleteOne()
+    if (application.applyByEventId) {
+      application.applyByEventId = null
+      await application.save()
+    }
+    return
+  }
+
+  // The event already exists: update it in case the company or date changed
+  const title = `Apply to ${application.company}`
+  if (event) {
+    event.title = title
+    event.date = application.applyBy
+    await event.save()
+    return
+  }
+
+  // Otherwise create it, with a reminder at the user's default time (e.g. 1 day before)
+  const newEvent = await Event.create({
+    user: user.id,
+    applicationId: application.id,
+    type: 'deadline',
+    title,
+    date: application.applyBy,
+    reminder: { enabled: true, before: user.notificationSettings?.defaultReminder || '1-day' },
+  })
+  application.applyByEventId = newEvent.id
+  await application.save()
+}
+
+/**
  * GET /api/applications  (Estifanos #63 and #18, front-end: getApplications, getArchivedApplications)
  * Query: ?status=interview to filter by status; ?archived=true for only archived ones (default: only active)
  * 200 -> array of applications
@@ -166,6 +208,8 @@ router.post(
       notes: fields.notes || '',
       statusHistory: [{ status, date: todayString() }],
     })
+    await syncApplyByEvent(application, req.user) // a saved job with an apply-by date gets a deadline event
+    res.status(201).json(application)
     res.status(201).json(application)
   },
 )
@@ -207,6 +251,7 @@ router.patch(
       application.dateApplied = todayString()
     }
     await application.save() // write the changes to the database
+    await syncApplyByEvent(application, req.user) // add, move or remove the apply-by deadline event
     res.json(application)
   },
 )
