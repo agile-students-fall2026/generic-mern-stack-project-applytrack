@@ -16,13 +16,16 @@ const FINAL_STATUSES = ['offer', 'rejected']
  */
 router.get('/', async (req, res) => {
   // Only this user's applications; archived ones are left out. Only the status is needed.
-  const applications = await Application.find({ user: req.user.id, archived: false }, 'status')
+  const allApplications = await Application.find({ user: req.user.id, archived: false }, 'status')
 
-  // How many applications have each status, e.g. { applied: 5, interview: 2 }
+  // How many applications have each status, e.g. { saved: 1, applied: 5, interview: 2 }
   const countByStatus = {}
-  for (const application of applications) {
+  for (const application of allApplications) {
     countByStatus[application.status] = (countByStatus[application.status] ?? 0) + 1
   }
+
+  // Saved jobs haven't been applied to yet, so the numbers below leave them out
+  const applications = allApplications.filter((application) => application.status !== 'saved')
 
   // An application got a response once it moved past "applied"
   const responded = applications.filter((application) => application.status !== 'applied').length
