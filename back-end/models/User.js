@@ -10,6 +10,7 @@ const notificationSettingsSchema = new mongoose.Schema(
     deadlineReminders: { type: Boolean, default: true },
     interviewReminders: { type: Boolean, default: true },
     followUpReminders: { type: Boolean, default: true },
+    weeklySummary: { type: Boolean, default: false }, // weekly summary email, off until the user turns it on
     defaultReminder: { type: String, default: '1-day' },
   },
   { _id: false },
