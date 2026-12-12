@@ -27,6 +27,7 @@ const EDITABLE_FIELDS = [
   'jobType',
   'status',
   'dateApplied',
+  'applyBy',
   'jobPostingUrl',
   'recruiters',
   'notes',
@@ -38,6 +39,7 @@ const OPTIONAL_FIELD_RULES = [
   body('status', 'Choose a valid status').optional().isIn(Object.keys(STATUS_LABELS)),
   body('jobType', 'Choose a valid job type').optional({ values: 'falsy' }).isIn(Object.keys(JOB_TYPE_LABELS)),
   body('dateApplied', 'Enter a valid date applied').optional({ values: 'falsy' }).isISO8601(),
+  body('applyBy', 'Enter a valid apply-by date').optional({ values: 'falsy' }).isISO8601(),
   body('jobPostingUrl', 'Enter a valid job posting link').optional({ values: 'falsy' }).isURL(),
   body(['location', 'notes'], 'Location and notes must be text').optional().isString(),
   // Recruiter contacts (#49): a list of { name, email, phone }
@@ -154,7 +156,9 @@ router.post(
       location: fields.location || '',
       jobType: fields.jobType || 'internship',
       status,
-      dateApplied: fields.dateApplied || todayString(),
+      // A saved job hasn't been applied to yet, so it has no date applied
+      dateApplied: fields.dateApplied || (status === 'saved' ? '' : todayString()),
+      applyBy: fields.applyBy || '',
       jobPostingUrl: fields.jobPostingUrl || '',
       logoUrl: `https://picsum.photos/seed/${encodeURIComponent(company.toLowerCase())}/96/96`,
       recruiters: fields.recruiters || [], // #49 recruiter contacts
@@ -184,6 +188,7 @@ router.patch(
     const application = await Application.findOne({ _id: req.params.id, user: req.user.id })
     if (!application) throw httpError(404, 'Application not found')
     const changes = req.body // already checked by the rules above
+    const wasSaved = application.status === 'saved'
 
     // A new status is also added to the status history, with today's date
     if (changes.status && changes.status !== application.status) {
@@ -197,7 +202,10 @@ router.patch(
     }
     // #54: a new resume, or null when it was removed
     if (changes.resume !== undefined) application.resume = resumeDetails(changes.resume)
-
+    // A saved job that was just applied to gets today as its date applied, unless one was given
+    if (wasSaved && application.status !== 'saved' && !application.dateApplied) {
+      application.dateApplied = todayString()
+    }
     await application.save() // write the changes to the database
     res.json(application)
   },
