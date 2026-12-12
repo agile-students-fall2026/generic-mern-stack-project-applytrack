@@ -8,6 +8,7 @@ import { useAuth } from './hooks/useAuth'
 import AddApplication from './pages/applications/AddApplication'
 import ApplicationDetails from './pages/applications/ApplicationDetails'
 import Archive from './pages/applications/Archive'
+import CompareOffers from './pages/applications/CompareOffers'
 import Dashboard from './pages/applications/Dashboard'
 import EditApplication from './pages/applications/EditApplication'
 import InterviewRound from './pages/applications/InterviewRound'
@@ -104,6 +105,7 @@ export default function App() {
               <Route path="/applications/:id/rounds/new" element={<InterviewRound />} />
               <Route path="/applications/:id/rounds/:roundId" element={<InterviewRound />} />
               <Route path="/archive" element={<Archive />} />
+              <Route path="/offers/compare" element={<CompareOffers />} />
 
               {/* Events */}
               <Route path="/events/:id" element={<ViewEvent />} />

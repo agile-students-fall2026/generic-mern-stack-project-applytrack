@@ -1,0 +1,60 @@
+/* Compare Offers page. Only theme variables, so dark mode works. */
+
+/* Lets the table scroll sideways on narrow screens */
+.compare-offers__scroll {
+  overflow-x: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.compare-offers__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.compare-offers__table th,
+.compare-offers__table td {
+  padding: var(--space-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: var(--border-width) solid var(--color-border);
+  min-width: 8rem;
+}
+
+.compare-offers__table tbody tr:last-child th,
+.compare-offers__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Row labels on the left stay visible while scrolling sideways */
+.compare-offers__table tbody th {
+  position: sticky;
+  left: 0;
+  min-width: 7rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+}
+
+/* Company names in the header */
+.compare-offers__table thead th {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.compare-offers__table thead a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.compare-offers__table thead a:hover {
+  text-decoration: underline;
+}
+
+/* The respond-by date that comes first */
+.compare-offers__soonest {
+  font-weight: var(--font-weight-semibold);
+  background: var(--color-surface-muted);
+}
