@@ -12,6 +12,7 @@ import { sendEmail } from '../utils/email.js'
 import { PasswordReset, User } from '../models/index.js'
 import {
   createToken,
+  endAllSessions,
   findUserByEmail,
   hashPassword,
   logOutToken,
@@ -151,6 +152,7 @@ router.post('/forgot-password', validate(validEmail()), async (req, res) => {
 /**
  * POST /api/auth/reset-password  (#61, front-end: resetPassword)
  * Body: { token, newPassword }  (token comes from the reset link)
+ * Also logs out every device (#235), in case someone else knew the old password.
  * 200 -> { ok: true }. 400 the reset link is invalid or expired, or the password is too short.
  */
 const INVALID_RESET_LINK = 'This reset link is invalid or has expired. Request a new one from the Forgot Password page.'
@@ -166,7 +168,7 @@ router.post(
     if (!user) throw httpError(400, INVALID_RESET_LINK)
 
     user.passwordHash = await hashPassword(newPassword)
-    await user.save()
+    await endAllSessions(user) // saves the new password too
     await reset.deleteOne() // each link works only once
     res.json({ ok: true })
   },
