@@ -28,6 +28,16 @@
   font-size: var(--font-size-sm);
 }
 
+.auth__notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}
+
 .auth__inline-link {
   align-self: flex-end;
   font-size: var(--font-size-sm);
