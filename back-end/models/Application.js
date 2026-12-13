@@ -34,6 +34,16 @@ const interviewRoundSchema = new mongoose.Schema(
   { toJSON },
 )
 
+// One dated note in the activity log, e.g. { date: "2026-12-01", text: "Emailed the recruiter" }
+const activityNoteSchema = new mongoose.Schema(
+  {
+    _id: idField('note'),
+    text: { type: String, required: true, trim: true },
+    date: { type: String, required: true }, // "YYYY-MM-DD"
+  },
+  { toJSON },
+)
+
 const offerSchema = new mongoose.Schema(
   {
     baseSalary: String,
@@ -74,6 +84,7 @@ const applicationSchema = new mongoose.Schema(
     starred: { type: Boolean, default: false }, // starred favorites
     statusHistory: { type: [statusChangeSchema], default: [] },
     interviewRounds: { type: [interviewRoundSchema], default: [] },
+    activity: { type: [activityNoteSchema], default: [] }, // dated notes log
     offer: { type: offerSchema, default: null },
   },
   { timestamps: true, toJSON },
