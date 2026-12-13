@@ -4,6 +4,7 @@
  */
 import { Router } from 'express'
 import { Application } from '../models/index.js'
+import { responseRateBySource } from '../utils/sourceStats.js'
 
 const router = Router()
 
@@ -12,11 +13,11 @@ const FINAL_STATUSES = ['offer', 'rejected']
 /**
  * GET /api/statistics  (#77, front-end: getStatistics)
  * Counts the logged-in user's active (not archived) applications.
- * 200 -> { totalApplied, active, interviews, offers, rejections, responseRate, countByStatus }
+ * 200 -> { totalApplied, active, interviews, offers, rejections, responseRate, countByStatus, responseRateBySource }
  */
 router.get('/', async (req, res) => {
-  // Only this user's applications; archived ones are left out. Only the status is needed.
-  const allApplications = await Application.find({ user: req.user.id, archived: false }, 'status')
+  // Only this user's applications; archived ones are left out. Only the status and source are needed.
+  const allApplications = await Application.find({ user: req.user.id, archived: false }, 'status source')
 
   // How many applications have each status, e.g. { saved: 1, applied: 5, interview: 2 }
   const countByStatus = {}
@@ -41,6 +42,8 @@ router.get('/', async (req, res) => {
     // Percent of applications that got a response, as a whole number
     responseRate: applications.length ? Math.round((responded / applications.length) * 100) : 0,
     countByStatus,
+    // e.g. { linkedin: { total: 4, responded: 3, responseRate: 75 } } (#240, utils/sourceStats.js)
+    responseRateBySource: responseRateBySource(applications),
   })
 })
 

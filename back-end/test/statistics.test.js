@@ -43,6 +43,7 @@ describe('GET /api/statistics (#77)', () => {
       'rejections',
       'responseRate',
       'countByStatus',
+      'responseRateBySource',
     )
   })
 
@@ -154,6 +155,7 @@ describe('GET /api/statistics (#77)', () => {
       rejections: 0,
       responseRate: 0,
       countByStatus: {},
+      responseRateBySource: {},
     })
   })
 
