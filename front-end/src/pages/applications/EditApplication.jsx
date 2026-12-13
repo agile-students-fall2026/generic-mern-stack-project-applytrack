@@ -4,12 +4,7 @@ import { api } from '../../api'
 import { Button, ConfirmDialog, ErrorState, LoadingState, Page, SuccessDialog } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import ApplicationForm from './ApplicationForm'
-import {
-  emptyRecruiter,
-  getApplicationErrors,
-  isApplicationValid,
-  removeEmptyRecruiters,
-} from './applicationFormHelpers'
+import { emptyRecruiter, getApplicationErrors, isApplicationValid, prepareApplication } from './applicationFormHelpers'
 
 /**
  * Edit Application screen.
@@ -47,6 +42,7 @@ function EditApplicationForm({ application }) {
     company: application.company,
     position: application.position,
     dateApplied: application.dateApplied,
+    applyBy: application.applyBy ?? '',
     status: application.status,
     jobType: application.jobType,
     location: application.location,
@@ -75,7 +71,7 @@ function EditApplicationForm({ application }) {
     setSaving(true)
     setSaveError('')
     try {
-      await api.updateApplication(application.id, { ...form, recruiters: removeEmptyRecruiters(form.recruiters) })
+      await api.updateApplication(application.id, prepareApplication(form))
       setSaved(true)
     } catch (err) {
       setSaveError(err.message)

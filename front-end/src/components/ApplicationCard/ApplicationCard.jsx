@@ -1,4 +1,4 @@
-import { formatShortDate } from '../../utils/format'
+import { applicationDateText } from '../../utils/format'
 import { Avatar } from '../Avatar/Avatar'
 import { Card } from '../Card/Card'
 import { StatusBadge } from '../StatusBadge/StatusBadge'
@@ -16,7 +16,7 @@ import './ApplicationCard.css'
  * {applications.map((application) => <ApplicationCard key={application.id} application={application} />)}
  */
 export function ApplicationCard({ application, to, trailing, action }) {
-  const { id, company, position, dateApplied, status, logoUrl, location } = application
+  const { id, company, position, status, logoUrl, location } = application
 
   const body = (
     <>
@@ -24,9 +24,7 @@ export function ApplicationCard({ application, to, trailing, action }) {
       <span className="application-card__text">
         <span className="application-card__company">{company}</span>
         <span className="application-card__meta">{position}</span>
-        <span className="application-card__meta">
-          {trailing ? location : `Applied ${formatShortDate(dateApplied)}`}
-        </span>
+        <span className="application-card__meta">{trailing ? location : applicationDateText(application)}</span>
       </span>
     </>
   )

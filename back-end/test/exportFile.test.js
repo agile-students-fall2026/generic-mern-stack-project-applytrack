@@ -27,6 +27,14 @@ describe('buildCsv', () => {
     expect(lines[0]).to.contain('"Company","Position","Location"')
   })
 
+  // Saved jobs export their apply-by date in its own column
+  it('includes an Apply by column', () => {
+    const lines = buildCsv([{ ...stripe, status: 'saved', dateApplied: '', applyBy: '2027-01-15' }]).split('\r\n')
+    expect(lines[0]).to.contain('"Date applied","Apply by"')
+    expect(lines[1]).to.contain('"Saved"')
+    expect(lines[1]).to.contain('"","2027-01-15"')
+  })
+
   // One row per application, after the header
   it('adds one row per application', () => {
     const lines = buildCsv([stripe, stripe]).split('\r\n')
@@ -72,5 +80,11 @@ describe('buildPdf', () => {
     expect(pdf).to.contain('Stripe - Software Engineering Intern')
     expect(pdf).to.contain('Online Assessment - applied Oct 2, 2026')
     expect(pdf).to.contain('Notes: Referred by a friend')
+  })
+  // A saved job hasn't been applied to, so the report shows its apply-by date instead
+  it('shows the apply-by date for a saved job', () => {
+    const saved = { ...stripe, status: 'saved', dateApplied: '', applyBy: '2027-01-15' }
+    const pdf = buildPdf([saved], '2026-11-20').toString('latin1')
+    expect(pdf).to.contain('Saved - apply by Jan 15, 2027')
   })
 })

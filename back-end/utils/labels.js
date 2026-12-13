@@ -4,6 +4,7 @@
  */
 
 export const STATUS_LABELS = {
+  saved: 'Saved',
   applied: 'Applied',
   'online-assessment': 'Online Assessment',
   'recruiter-screen': 'Recruiter Screen',

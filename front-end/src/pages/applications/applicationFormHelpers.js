@@ -30,3 +30,14 @@ export function isApplicationValid(errors) {
 export function removeEmptyRecruiters(recruiters) {
   return recruiters.filter((recruiter) => recruiter.name.trim() || recruiter.email.trim() || recruiter.phone.trim())
 }
+
+/**
+ * The form data as it's sent to the api: empty recruiters left out, and only the date that fits the status.
+ * A saved job has no date applied yet; any other status doesn't need an apply-by date.
+ */
+export function prepareApplication(form) {
+  const application = { ...form, recruiters: removeEmptyRecruiters(form.recruiters) }
+  if (form.status === 'saved') application.dateApplied = ''
+  else application.applyBy = ''
+  return application
+}

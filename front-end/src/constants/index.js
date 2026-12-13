@@ -6,6 +6,7 @@
 // Recruiting pipeline. `badge` controls how <StatusBadge> looks:
 // "subtle" = gray fill, "strong" = solid black/white, "outline" = border only.
 export const APPLICATION_STATUSES = [
+  { value: 'saved', label: 'Saved', shortLabel: 'Saved', badge: 'subtle' },
   { value: 'applied', label: 'Applied', shortLabel: 'Applied', badge: 'subtle' },
   { value: 'online-assessment', label: 'Online Assessment', shortLabel: 'OA', badge: 'subtle' },
   { value: 'recruiter-screen', label: 'Recruiter Screen', shortLabel: 'Recruiter screen', badge: 'subtle' },
@@ -58,7 +59,11 @@ export const EXPORT_FORMATS = [
 
 /** Look up the full status object for a status value, e.g. getStatus('interview').label */
 export function getStatus(value) {
-  return APPLICATION_STATUSES.find((status) => status.value === value) ?? APPLICATION_STATUSES[0]
+  // Unknown values show as Applied (not the first status in the list, which is Saved)
+  return (
+    APPLICATION_STATUSES.find((status) => status.value === value) ??
+    APPLICATION_STATUSES.find((status) => status.value === 'applied')
+  )
 }
 
 /** Look up the label for a value in any of the lists above, e.g. getLabel(JOB_TYPES, 'internship') */

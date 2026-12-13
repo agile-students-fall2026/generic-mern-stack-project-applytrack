@@ -59,10 +59,12 @@ const applicationSchema = new mongoose.Schema(
     jobType: { type: String, default: '' },
     status: {
       type: String,
-      enum: ['applied', 'online-assessment', 'recruiter-screen', 'interview', 'offer', 'rejected'],
+      enum: ['saved', 'applied', 'online-assessment', 'recruiter-screen', 'interview', 'offer', 'rejected'],
       default: 'applied',
     },
-    dateApplied: { type: String, default: '' }, // "YYYY-MM-DD"
+    dateApplied: { type: String, default: '' }, // "YYYY-MM-DD", empty while the job is only saved
+    applyBy: { type: String, default: '' }, // "YYYY-MM-DD", the deadline to apply for a saved job
+    applyByEventId: { type: String, default: null }, // the deadline event made for applyBy
     jobPostingUrl: { type: String, default: '' },
     logoUrl: { type: String, default: '' },
     recruiters: { type: [recruiterSchema], default: [] },
