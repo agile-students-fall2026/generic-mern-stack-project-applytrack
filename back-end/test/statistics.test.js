@@ -58,6 +58,7 @@ describe('GET /api/statistics (#77)', () => {
       'countByStatus',
       'avgDaysToFirstResponse',
       'conversion',
+      'responseRateByJobType',
     )
   })
 
@@ -178,6 +179,7 @@ describe('GET /api/statistics (#77)', () => {
         interviewToOffer: 0,
         appliedToOffer: 0,
       },
+      responseRateByJobType: {},
     })
   })
 
@@ -385,6 +387,88 @@ describe('GET /api/statistics (#77)', () => {
         appliedToInterview: 50,
         interviewToOffer: 0,
         appliedToOffer: 0,
+      })
+    })
+  })
+
+  describe('responseRateByJobType', () => {
+    /** An application with this status and job type. */
+    function makeJob(status, jobType, archived = false) {
+      return { ...makeApplication(status, archived), jobType }
+    }
+
+    it('works out the starting data', async () => {
+      const res = await getStatistics()
+      expect(res.body.responseRateByJobType).to.deep.equal({
+        internship: { total: 9, responded: 8, responseRate: 89 },
+        'full-time': { total: 1, responded: 0, responseRate: 0 },
+      })
+    })
+
+    it('works out the response rate for each job type', async () => {
+      await setApplications([
+        makeJob('applied', 'internship'),
+        makeJob('interview', 'internship'),
+        makeJob('rejected', 'full-time'),
+        makeJob('online-assessment', 'full-time'),
+        makeJob('applied', 'part-time'),
+      ])
+      const res = await getStatistics()
+      expect(res.body.responseRateByJobType).to.deep.equal({
+        internship: { total: 2, responded: 1, responseRate: 50 },
+        'full-time': { total: 2, responded: 2, responseRate: 100 },
+        'part-time': { total: 1, responded: 0, responseRate: 0 },
+      })
+    })
+
+    it('lists the job types in a fixed order, with "other" last', async () => {
+      await setApplications([
+        makeJob('applied', ''),
+        makeJob('applied', 'part-time'),
+        makeJob('applied', 'full-time'),
+        makeJob('applied', 'internship'),
+      ])
+      const res = await getStatistics()
+      expect(Object.keys(res.body.responseRateByJobType)).to.deep.equal([
+        'internship',
+        'full-time',
+        'part-time',
+        'other',
+      ])
+    })
+
+    it('counts a blank or unknown job type as "other"', async () => {
+      await setApplications([
+        makeJob('interview', ''),
+        makeJob('applied', 'contract'),
+        makeJob('applied', 'toString'),
+        makeApplication('offer'), // no job type at all
+      ])
+      const res = await getStatistics()
+      expect(res.body.responseRateByJobType).to.deep.equal({
+        other: { total: 4, responded: 2, responseRate: 50 },
+      })
+    })
+
+    it('rounds to a whole number', async () => {
+      await setApplications([
+        makeJob('interview', 'internship'),
+        makeJob('applied', 'internship'),
+        makeJob('applied', 'internship'),
+      ])
+      const res = await getStatistics()
+      expect(res.body.responseRateByJobType.internship.responseRate).to.equal(33) // 1 of 3 = 33.33...%
+    })
+
+    it('leaves out saved and archived applications', async () => {
+      await setApplications([
+        makeJob('saved', 'internship'),
+        makeJob('offer', 'full-time', true),
+        makeJob('interview', 'internship'),
+      ])
+      const res = await getStatistics()
+      expect(res.body.responseRateByJobType).to.deep.equal({
+        internship: { total: 1, responded: 1, responseRate: 100 },
       })
     })
   })

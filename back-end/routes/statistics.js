@@ -4,6 +4,7 @@
  */
 import { Router } from 'express'
 import { Application } from '../models/index.js'
+import { JOB_TYPE_LABELS } from '../utils/labels.js'
 
 const router = Router()
 
@@ -74,17 +75,45 @@ function stageConversion(applications) {
   }
 }
 
+/** An application got a response once it moved past "applied". */
+function hasResponse(application) {
+  return application.status !== 'applied'
+}
+
+/**
+ * Response rate for each job type, in the order of JOB_TYPE_LABELS, with a blank or unknown job type
+ * counted as "other". Job types with no applications are left out.
+ * e.g. { internship: { total: 9, responded: 8, responseRate: 89 }, other: { total: 1, ... } }
+ */
+function responseRateByJobType(applications) {
+  const groups = {}
+  for (const application of applications) {
+    const jobType = Object.hasOwn(JOB_TYPE_LABELS, application.jobType) ? application.jobType : 'other'
+    groups[jobType] ??= []
+    groups[jobType].push(application)
+  }
+
+  const result = {}
+  for (const jobType of [...Object.keys(JOB_TYPE_LABELS), 'other']) {
+    const group = groups[jobType]
+    if (!group) continue
+    const responded = group.filter(hasResponse).length
+    result[jobType] = { total: group.length, responded, responseRate: percent(responded, group.length) }
+  }
+  return result
+}
+
 /**
  * GET /api/statistics  (#77, front-end: getStatistics)
  * Counts the logged-in user's active (not archived) applications.
  * 200 -> { totalApplied, active, interviews, offers, rejections, responseRate, countByStatus,
- *          avgDaysToFirstResponse, conversion }
+ *          avgDaysToFirstResponse, conversion, responseRateByJobType }
  */
 router.get('/', async (req, res) => {
   // Only this user's applications; archived ones are left out. Only the fields used below are loaded.
   const allApplications = await Application.find(
     { user: req.user.id, archived: false },
-    'status dateApplied statusHistory',
+    'status dateApplied statusHistory jobType',
   )
 
   // How many applications have each status, e.g. { saved: 1, applied: 5, interview: 2 }
@@ -96,8 +125,7 @@ router.get('/', async (req, res) => {
   // Saved jobs haven't been applied to yet, so the numbers below leave them out
   const applications = allApplications.filter((application) => application.status !== 'saved')
 
-  // An application got a response once it moved past "applied"
-  const responded = applications.filter((application) => application.status !== 'applied').length
+  const responded = applications.filter(hasResponse).length
 
   res.json({
     totalApplied: applications.length,
@@ -114,6 +142,7 @@ router.get('/', async (req, res) => {
     avgDaysToFirstResponse: averageDaysToFirstResponse(applications),
     // e.g. { applied: 10, interview: 5, offer: 2, appliedToInterview: 50, interviewToOffer: 40, appliedToOffer: 20 }
     conversion: stageConversion(applications),
+    responseRateByJobType: responseRateByJobType(applications),
   })
 })
 
