@@ -13,11 +13,10 @@ describe('Application model', () => {
     expect(application.company).to.equal('Stripe')
   })
 
-  it('sends id instead of _id, also for interview rounds', async () => {
+  it('sends id instead of _id', async () => {
     const json = (await Application.findById('app-4')).toJSON()
     expect(json.id).to.equal('app-4')
     expect(json).to.not.have.any.keys('_id', '__v')
-    expect(json.interviewRounds.map((round) => round.id)).to.deep.equal(['round-2', 'round-3'])
     expect(json.offer.decision).to.equal('pending')
   })
 

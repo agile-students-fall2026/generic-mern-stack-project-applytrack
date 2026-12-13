@@ -45,7 +45,21 @@ describe('GET /api/events (#76)', () => {
   it('sorts the events by date, soonest first', async () => {
     const res = await request.execute(app).get('/api/events').set(authHeader())
     const ids = res.body.map((event) => event.id)
-    expect(ids).to.deep.equal(['event-4', 'event-1', 'event-2', 'event-3', 'event-5', 'event-6'])
+    expect(ids).to.deep.equal([
+      'event-8',
+      'event-9',
+      'event-12',
+      'event-10',
+      'event-7',
+      'event-13',
+      'event-11',
+      'event-4',
+      'event-1',
+      'event-2',
+      'event-3',
+      'event-5',
+      'event-6',
+    ])
   })
 
   // Two events on the same day are sorted by time
@@ -64,7 +78,7 @@ describe('GET /api/events (#76)', () => {
     await Event.create(makeEvent('event-extra', 'app-1', '2026-10-01', '08:00'))
     const res = await request.execute(app).get('/api/events').set(authHeader()).query({ applicationId: 'app-1' })
     expect(res).to.have.status(200)
-    expect(res.body.map((event) => event.id)).to.deep.equal(['event-extra', 'event-2'])
+    expect(res.body.map((event) => event.id)).to.deep.equal(['event-extra', 'event-7', 'event-2'])
   })
 
   // An application with no events gets an empty list, not an error

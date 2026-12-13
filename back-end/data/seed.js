@@ -37,11 +37,7 @@ export async function seedDatabase() {
   const counts = { users: users.length }
 
   const demoUserId = users[0].id
-  const applications = readJson('applications.json').map((item) => ({
-    ...withMongoId(item),
-    user: demoUserId,
-    interviewRounds: item.interviewRounds.map(withMongoId),
-  }))
+  const applications = readJson('applications.json').map((item) => ({ ...withMongoId(item), user: demoUserId }))
   await Application.insertMany(applications)
   counts.applications = applications.length
 
