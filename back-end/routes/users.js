@@ -6,10 +6,11 @@ import { Router } from 'express'
 import { body } from 'express-validator'
 import { httpError } from '../middleware/errors.js'
 import { validate } from '../middleware/validate.js'
-import { Application, Event, PasswordReset, User } from '../models/index.js'
+import { Application, EmailVerification, Event, PasswordReset, User } from '../models/index.js'
 import { createToken, endAllSessions, findUserByEmail, hashPassword, passwordMatches } from '../utils/auth.js'
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '../utils/validation.js'
 import { getDueReminders } from '../utils/reminders.js'
+import { demoLink, sendVerificationLink } from '../utils/emailVerification.js'
 
 const router = Router()
 
@@ -24,6 +25,7 @@ router.get('/me', (req, res) => {
 /**
  * PATCH /api/users/me  (#37, front-end: updateCurrentUser)
  * Body: any of { fullName, email, avatarUrl }
+ * A new email address has to be verified again (#245): a link is emailed to it.
  * 200 -> the updated user. 400 invalid input, 409 email already used by another account.
  */
 router.patch(
@@ -41,10 +43,14 @@ router.patch(
       if (owner && owner.id !== req.user.id) throw httpError(409, 'Another account already uses this email')
     }
 
+    // Compared in lower case, like the model saves it, so "Alex@..." isn't a new address
+    const emailChanged = email !== undefined && email.toLowerCase() !== req.user.email
     if (fullName !== undefined) req.user.fullName = fullName
     if (email !== undefined) req.user.email = email
     if (avatarUrl !== undefined) req.user.avatarUrl = avatarUrl
+    if (emailChanged) req.user.emailVerified = false
     await req.user.save()
+    if (emailChanged) await sendVerificationLink(req.user)
     res.json(req.user)
   },
 )
@@ -77,6 +83,17 @@ router.patch(
 )
 
 /**
+ * POST /api/users/me/verification-email  (#245, front-end: resendVerificationEmail)
+ * Emails a new verification link; the old one stops working.
+ * 200 -> { ok: true } (plus verifyUrl outside production). 400 the email is already verified.
+ */
+router.post('/me/verification-email', async (req, res) => {
+  if (req.user.emailVerified) throw httpError(400, 'Your email is already verified')
+  const verifyUrl = await sendVerificationLink(req.user)
+  res.json({ ok: true, ...demoLink(verifyUrl) })
+})
+
+/**
  * POST /api/users/me/logout-all  (#235, front-end: logOutAllDevices)
  * Logs out every device, this one included: every login token made so far stops working.
  * 200 -> { ok: true }
@@ -99,6 +116,7 @@ router.delete('/me', async (req, res) => {
     Application.deleteMany({ user }), // their interview rounds and offers are inside the applications
     Event.deleteMany({ user }),
     PasswordReset.deleteMany({ user }),
+    EmailVerification.deleteMany({ user }),
   ])
   res.json({ ok: true })
 })
