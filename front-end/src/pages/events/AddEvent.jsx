@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../api'
 import { Button, ErrorState, LoadingState, Page, SuccessDialog } from '../../components'
@@ -6,6 +6,13 @@ import { useApi } from '../../hooks/useApi'
 import { hasNoErrors, validateRequired } from '../../utils/validation'
 import EventForm from './EventForm'
 import './EditEvent.css'
+
+// The Notification Settings switch that turns on reminders for each event type ("other" has none)
+const REMINDER_SETTING_FOR_TYPE = {
+  deadline: 'deadlineReminders',
+  interview: 'interviewReminders',
+  'follow-up': 'followUpReminders',
+}
 
 export default function AddEvent() {
   const [searchParams] = useSearchParams()
@@ -57,6 +64,29 @@ function AddEventForm({ applications, initialApplicationId }) {
   const [saved, setSaved] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [savedEventId, setSavedEventId] = useState('')
+
+  // Start the reminder from Notification Settings (#75): on for the event types the user wants reminders
+  // for, at their default time. The user can still change it; only an untouched reminder is set here.
+  useEffect(() => {
+    let cancelled = false
+    api
+      .getNotificationSettings()
+      .then((settings) => {
+        if (cancelled) return
+        setForm((current) => {
+          if (current.reminderEnabled || current.reminderBefore !== '2-hours') return current // already changed
+          return {
+            ...current,
+            reminderEnabled: settings[REMINDER_SETTING_FOR_TYPE[current.type]] ?? false,
+            reminderBefore: settings.defaultReminder || current.reminderBefore,
+          }
+        })
+      })
+      .catch(() => {}) // without the settings, the form keeps its usual defaults
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const errors = {
     title: validateRequired(form.title, 'Title'),
