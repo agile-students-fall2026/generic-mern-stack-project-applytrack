@@ -104,6 +104,25 @@ To look around, log in with the demo account **alex.morgan@university.example** 
 
 The demo account comes from `npm run seed` (in `back-end/`), which resets the database to the demo data. To create the database or fix a connection problem, see [Setting up the database](back-end/README.md#setting-up-the-database). All data is kept in the database, so it stays after the back-end restarts.
 
+### Running with Docker
+
+The app can also run in [Docker](https://www.docker.com). Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), make sure `back-end/.env` exists (see Setup above), then from the repo root:
+
+```bash
+docker compose up -d --build    # build and start; open http://localhost
+docker compose logs -f          # see what the containers print
+docker compose down             # stop (uploaded resumes are kept)
+```
+
+Once the containers are up, open **http://localhost** in your browser (port 80, so no port number is needed). Run `docker compose ps` to check: `backend` should show `healthy` and `frontend` `Up`. If port 80 is already in use on your computer, change `'80:80'` to `'8080:80'` in `docker-compose.yml` and open http://localhost:8080 instead.
+
+- **frontend**: nginx serves the built React app on port 80 and forwards `/api` and `/static` to the back-end.
+- **backend**: the Express server, in production mode. It isn't reachable from outside, only through nginx.
+- The database is MongoDB Atlas, so there's no database container.
+- Secrets are read from `back-end/.env` when the container starts. They're never copied into the images.
+
+For the live server, set these in `back-end/.env`: `FRONT_END_URL` to the live address (used in email links), a new long `JWT_SECRET`, and `EMAIL_USER`/`EMAIL_PASS`. In production, reset and verification links are only sent by email.
+
 ### Back-end commands
 
 Run inside `back-end/`:

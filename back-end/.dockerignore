@@ -1,0 +1,19 @@
+# Files left out of the back-end image
+
+# Installed inside the image instead
+node_modules
+
+# Secrets are passed in when the container starts (env_file in docker-compose.yml), never built into the image
+.env
+.env.*
+!.env.example
+
+# Not needed to run the server
+test
+coverage
+.c8rc.json
+.mocharc.json
+npm-debug.log*
+
+# Uploaded resumes live in a Docker volume, not in the image
+public/uploads

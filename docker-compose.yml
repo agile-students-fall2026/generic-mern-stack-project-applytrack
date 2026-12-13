@@ -1,0 +1,39 @@
+# Runs ApplyTrack in Docker. From the repo root:
+#   docker compose up -d --build    build and start (or update) everything
+#   docker compose logs -f          see what the containers print
+#   docker compose down             stop everything (uploaded resumes are kept)
+#
+# The database is MongoDB Atlas, so there's no database container.
+# Before the first start, create back-end/.env with the production values (see back-end/.env.example).
+
+services:
+  # The Express server. It isn't opened to the internet: only the front-end container talks to it.
+  backend:
+    build: ./back-end
+    env_file: ./back-end/.env # secrets are read when the container starts, never stored in the image or in git
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    volumes:
+      - uploads:/app/public/uploads # uploaded resumes survive rebuilds and redeploys
+    restart: unless-stopped # starts again after a crash or a server reboot
+    healthcheck:
+      # Healthy once the server answers /api/health (scripts/healthcheck.js)
+      test: ['CMD', 'node', 'scripts/healthcheck.js']
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  # nginx with the built React app, on port 80 (the normal web port)
+  frontend:
+    build: ./front-end
+    ports:
+      - '80:80'
+    depends_on:
+      backend:
+        condition: service_healthy # wait until the server is up before taking requests
+    restart: unless-stopped
+
+volumes:
+  uploads:
