@@ -77,6 +77,8 @@ export default function ApplicationDetails() {
   const statusHistory = [...application.statusHistory].reverse()
   // Only events from today onward
   const upcomingEvents = events.filter((event) => event.date >= todayString())
+  // Interview rounds are interview events (past and upcoming)
+  const interviewEvents = events.filter((event) => event.type === 'interview')
 
   // Save the picked status and show the updated application
   async function changeStatus(status) {
@@ -182,20 +184,19 @@ export default function ApplicationDetails() {
         )}
       </section>
 
-      {/* Interview rounds, each one opens its own page */}
+      {/* Interview rounds: this application's interview events, past and upcoming */}
       <section className="application-details__section">
-        <SectionHeader title="Interview rounds" actionLabel="+ Add round" actionTo={`/applications/${id}/rounds/new`} />
-        {application.interviewRounds.length > 0 ? (
-          application.interviewRounds.map((round) => (
-            <Card key={round.id} to={`/applications/${id}/rounds/${round.id}`}>
-              <p className="application-details__round-title">{round.name}</p>
-              <p className="application-details__meta">
-                {formatDate(round.date)}
-                {round.interviewer && ` · with ${round.interviewer}`}
-              </p>
-              {round.notes && <p className="application-details__round-notes">{round.notes}</p>}
-            </Card>
-          ))
+        <SectionHeader
+          title="Interview rounds"
+          actionLabel="+ Add round"
+          actionTo={`/events/new?applicationId=${id}&type=interview`}
+        />
+        {interviewEvents.length > 0 ? (
+          <Card padding="none">
+            {interviewEvents.map((event) => (
+              <EventCard key={event.id} event={event} application={application} />
+            ))}
+          </Card>
         ) : (
           <Card>
             <p className="application-details__empty">No interview rounds yet.</p>

@@ -5,7 +5,7 @@
 import { expect, use } from 'chai'
 import chaiHttp, { request } from 'chai-http'
 import app from '../app.js'
-import { Application, Event } from '../models/index.js'
+import { Event } from '../models/index.js'
 import { authHeader, DEMO_USER_ID } from './helpers.js'
 
 use(chaiHttp)
@@ -45,7 +45,21 @@ describe('GET /api/events (#76)', () => {
   it('sorts the events by date, soonest first', async () => {
     const res = await request.execute(app).get('/api/events').set(authHeader())
     const ids = res.body.map((event) => event.id)
-    expect(ids).to.deep.equal(['event-4', 'event-1', 'event-2', 'event-3', 'event-5', 'event-6'])
+    expect(ids).to.deep.equal([
+      'event-8',
+      'event-9',
+      'event-12',
+      'event-10',
+      'event-7',
+      'event-13',
+      'event-11',
+      'event-4',
+      'event-1',
+      'event-2',
+      'event-3',
+      'event-5',
+      'event-6',
+    ])
   })
 
   // Two events on the same day are sorted by time
@@ -64,7 +78,7 @@ describe('GET /api/events (#76)', () => {
     await Event.create(makeEvent('event-extra', 'app-1', '2026-10-01', '08:00'))
     const res = await request.execute(app).get('/api/events').set(authHeader()).query({ applicationId: 'app-1' })
     expect(res).to.have.status(200)
-    expect(res.body.map((event) => event.id)).to.deep.equal(['event-extra', 'event-2'])
+    expect(res.body.map((event) => event.id)).to.deep.equal(['event-extra', 'event-7', 'event-2'])
   })
 
   // An application with no events gets an empty list, not an error
@@ -139,10 +153,10 @@ describe('PATCH /api/events/:id (#74)', () => {
     expect(res.body.applicationId).to.equal(null)
   })
 
-  // InterviewRound.jsx sends roundId so the event stays linked to its interview round
-  it('keeps the roundId', async () => {
-    const res = await updateEvent('event-2', { roundId: 'round-1' })
-    expect(res.body.roundId).to.equal('round-1')
+  // An interview event can change its round type and interviewer
+  it('updates the round type and interviewer', async () => {
+    const res = await updateEvent('event-2', { roundType: 'final', interviewer: ' Ana Ruiz ' })
+    expect(res.body).to.include({ roundType: 'final', interviewer: 'Ana Ruiz' })
   })
 
   // Spaces typed by accident before or after the title shouldn't be saved
@@ -276,20 +290,29 @@ describe('POST /api/events (#74)', () => {
   // Only title and date are required, so every other field needs a sensible default
   it('fills in defaults for the fields that were left out', async () => {
     const res = await createEvent({ title: 'Apply by', date: '2026-12-01' })
-    expect(res.body).to.include({ applicationId: null, roundId: null, type: 'deadline', time: '', notes: '' })
+    expect(res.body).to.include({
+      applicationId: null,
+      roundId: null,
+      type: 'deadline',
+      time: '',
+      notes: '',
+      roundType: '',
+      interviewer: '',
+    })
     expect(res.body.reminder).to.deep.equal({ enabled: false, before: '1-day' })
   })
 
-  // InterviewRound.jsx sends roundId so the event is linked to its interview round
-  it('keeps the roundId', async () => {
+  // An interview event saves its round type and interviewer
+  it('saves the round type and interviewer of an interview', async () => {
     const res = await createEvent({
-      applicationId: 'app-1',
-      title: 'Round 2',
+      title: 'Technical screen',
       type: 'interview',
       date: '2026-11-26',
-      roundId: 'round-9',
+      roundType: 'technical',
+      interviewer: 'Ana Ruiz',
     })
-    expect(res.body.roundId).to.equal('round-9')
+    expect(res).to.have.status(201)
+    expect(res.body).to.include({ roundType: 'technical', interviewer: 'Ana Ruiz' })
   })
 
   // Spaces typed by accident before or after the title shouldn't be saved
@@ -335,6 +358,8 @@ describe('POST /api/events (#74)', () => {
     ['a date in another format', { date: '11/25/2026' }, 'Enter a valid date'],
     ['an unknown type', { type: 'party' }, 'Choose deadline, interview, follow-up or other'],
     ['a time that is not HH:mm', { time: '25:00' }, 'Enter a valid time'],
+    ['an unknown round type', { roundType: 'party' }, 'Choose a valid round type'],
+    ['an interviewer that is not text', { interviewer: 42 }, 'Interviewer must be text'],
     [
       'reminder.enabled that is not true or false',
       { reminder: { enabled: 'true', before: '1-day' } },
@@ -368,11 +393,6 @@ describe('DELETE /api/events/:id (#74)', () => {
     return request.execute(app).delete(`/api/events/${id}`).set(authHeader())
   }
 
-  /** The ids of an application's interview rounds. */
-  async function roundIds(applicationId) {
-    return (await Application.findById(applicationId)).interviewRounds.map((round) => round.id)
-  }
-
   it('responds 401 when not logged in', async () => {
     const res = await request.execute(app).delete('/api/events/event-1')
     expect(res).to.have.status(401)
@@ -393,50 +413,6 @@ describe('DELETE /api/events/:id (#74)', () => {
     await deleteEvent('event-1')
     const res = await request.execute(app).get('/api/events/event-1').set(authHeader())
     expect(res).to.have.status(404)
-  })
-
-  // round-1 is app-1's technical phone screen in the starting data
-  it('also deletes the interview round linked by roundId', async () => {
-    await Event.create({
-      ...makeEvent('event-round', 'app-1', '2026-12-01', '10:00'),
-      type: 'interview',
-      roundId: 'round-1',
-    })
-    await deleteEvent('event-round')
-    expect(await roundIds('app-1')).to.deep.equal([])
-  })
-
-  // Older interview events have no roundId, so the round is matched by name and date instead
-  it('also deletes the interview round with the same name and date', async () => {
-    await Event.create({
-      ...makeEvent('event-round', 'app-1', '2026-10-06', '10:00'),
-      type: 'interview',
-      title: 'Technical phone screen',
-    })
-    await deleteEvent('event-round')
-    expect(await roundIds('app-1')).to.deep.equal([])
-  })
-
-  // An interview event that doesn't match any round leaves the rounds alone
-  it('keeps the rounds when no round matches the event', async () => {
-    await Event.create({
-      ...makeEvent('event-round', 'app-1', '2026-12-01', '10:00'),
-      type: 'interview',
-      title: 'Something else',
-    })
-    await deleteEvent('event-round')
-    expect(await roundIds('app-1')).to.deep.equal(['round-1'])
-  })
-
-  // Only interview events are linked to rounds, so a deadline with a matching name and date keeps the round
-  it("doesn't delete a round for events that aren't interviews", async () => {
-    await Event.create({
-      ...makeEvent('event-round', 'app-1', '2026-10-06', '10:00'),
-      title: 'Technical phone screen',
-      roundId: 'round-1',
-    })
-    await deleteEvent('event-round')
-    expect(await roundIds('app-1')).to.deep.equal(['round-1'])
   })
 
   // An event doesn't have to belong to an application (applicationId: null), and deleting it still works

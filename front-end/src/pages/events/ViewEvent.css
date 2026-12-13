@@ -45,6 +45,12 @@
   width: 100%;
 }
 
+/* "Add to calendar", on the right of the date and time */
+.event-details__calendar {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
 .event-details__date-info {
   display: flex;
   flex-direction: column;

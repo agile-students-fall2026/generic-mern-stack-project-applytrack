@@ -11,7 +11,6 @@ import Archive from './pages/applications/Archive'
 import CompareOffers from './pages/applications/CompareOffers'
 import Dashboard from './pages/applications/Dashboard'
 import EditApplication from './pages/applications/EditApplication'
-import InterviewRound from './pages/applications/InterviewRound'
 import OfferDetails from './pages/applications/OfferDetails'
 import ForgotPassword from './pages/auth/ForgotPassword'
 import LogIn from './pages/auth/LogIn'
@@ -102,8 +101,6 @@ export default function App() {
               <Route path="/applications/:id" element={<ApplicationDetails />} />
               <Route path="/applications/:id/edit" element={<EditApplication />} />
               <Route path="/applications/:id/offer" element={<OfferDetails />} />
-              <Route path="/applications/:id/rounds/new" element={<InterviewRound />} />
-              <Route path="/applications/:id/rounds/:roundId" element={<InterviewRound />} />
               <Route path="/archive" element={<Archive />} />
               <Route path="/offers/compare" element={<CompareOffers />} />
 

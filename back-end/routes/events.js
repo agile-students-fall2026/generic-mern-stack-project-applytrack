@@ -9,14 +9,28 @@ import { body } from 'express-validator'
 import { Application, Event } from '../models/index.js'
 import { httpError } from '../middleware/errors.js'
 import { validate } from '../middleware/validate.js'
+import { buildEventIcs } from '../utils/calendar.js'
+import { ROUND_TYPE_LABELS } from '../utils/labels.js'
 
 const router = Router()
 
-const EDITABLE_FIELDS = ['applicationId', 'roundId', 'type', 'title', 'date', 'time', 'notes', 'reminder']
+const EDITABLE_FIELDS = [
+  'applicationId',
+  'type',
+  'title',
+  'date',
+  'time',
+  'notes',
+  'roundType',
+  'interviewer',
+  'reminder',
+]
 
 // The choices the Add and Edit Event forms offer (EVENT_TYPES and REMINDER_OPTIONS in front-end/src/constants)
 const EVENT_TYPES = ['deadline', 'interview', 'follow-up', 'other']
 const REMINDER_OPTIONS = ['1-hour', '2-hours', '1-day', '2-days', '1-week']
+// The round types an interview event can have (ROUND_TYPES in front-end/src/constants)
+const ROUND_TYPES = Object.keys(ROUND_TYPE_LABELS)
 
 // Title and date. In POST they're required; in PATCH they can be left out, but not changed to empty.
 function titleAndDateRules({ required }) {
@@ -42,8 +56,11 @@ const OPTIONAL_FIELD_RULES = [
     .optional({ values: 'falsy' })
     .matches(/^([01]\d|2[0-3]):[0-5]\d$/), // "HH:mm"
   body('notes', 'Notes must be text').optional().isString(),
-  // null when the event isn't linked to an application or interview round
-  body(['applicationId', 'roundId'], 'Application and round ids must be text').optional({ values: 'null' }).isString(),
+  // Interview details: round type and interviewer
+  body('roundType', 'Choose a valid round type').optional({ values: 'falsy' }).isIn(ROUND_TYPES),
+  body('interviewer', 'Interviewer must be text').optional().isString().trim(),
+  // null when the event isn't linked to an application
+  body('applicationId', 'Application id must be text').optional({ values: 'null' }).isString(),
   // Reminder: { enabled, before }
   body('reminder', 'Reminder must be { enabled, before }').optional().isObject(),
   body('reminder.enabled', 'Reminder on/off must be true or false').optional().isBoolean({ strict: true }),
@@ -60,22 +77,6 @@ async function findEvent(req) {
   const event = await Event.findOne({ _id: req.params.id, user: req.user.id })
   if (!event) throw httpError(404, 'Event not found')
   return event
-}
-
-/**
- * The interview round an interview event belongs to, as { application, round }, or null.
- * Matches by roundId, or by the same name and date for events made without a roundId
- * (same as findInterviewRoundForEvent in the front-end mockApi.js).
- */
-async function findRoundForEvent(event) {
-  if (event.type !== 'interview' || !event.applicationId) return null
-  const application = await Application.findOne({ _id: event.applicationId, user: event.user })
-  if (!application) return null
-
-  const round =
-    application.interviewRounds.find((item) => event.roundId && item.id === event.roundId) ||
-    application.interviewRounds.find((item) => item.name === event.title && item.date === event.date)
-  return round ? { application, round } : null
 }
 
 /**
@@ -103,8 +104,25 @@ router.get('/:id', async (req, res) => {
 })
 
 /**
+ * GET /api/events/:id/calendar.ics  (front-end: downloadEventCalendar)
+ * The event as an .ics file that opens in Google Calendar, Apple Calendar and Outlook (utils/calendar.js).
+ * 200 -> the file itself, as a download. 404 not found (also for another user's event).
+ */
+router.get('/:id/calendar.ics', async (req, res) => {
+  const event = await findEvent(req)
+  // The linked application gives the company and position (only this user's)
+  const application = event.applicationId
+    ? await Application.findOne({ _id: event.applicationId, user: req.user.id }).lean()
+    : null
+
+  // res.attachment() tells the browser to download the file with this name
+  res.attachment(`applytrack-${event.id}.ics`)
+  res.type('text/calendar').send(buildEventIcs(event, application))
+})
+
+/**
  * POST /api/events  (#74, front-end: createEvent)
- * Body: { applicationId, roundId, type, title, date, time, notes, reminder }
+ * Body: { applicationId, type, title, date, time, notes, roundType, interviewer, reminder }
  * 201 -> the new event. 400 a field fails its check (e.g. title missing, bad date or reminder time).
  */
 router.post('/', validate(...titleAndDateRules({ required: true }), ...OPTIONAL_FIELD_RULES), async (req, res) => {
@@ -114,12 +132,13 @@ router.post('/', validate(...titleAndDateRules({ required: true }), ...OPTIONAL_
   const event = await Event.create({
     user: req.user.id,
     applicationId: fields.applicationId || null,
-    roundId: fields.roundId || null, // set when InterviewRound.jsx creates the event for an interview round
     type: fields.type || 'deadline',
     title: fields.title,
     date: fields.date,
     time: fields.time || '',
     notes: fields.notes || '',
+    roundType: fields.roundType || '',
+    interviewer: fields.interviewer || '',
     reminder: fields.reminder || { enabled: false, before: '1-day' },
   })
 
@@ -128,7 +147,7 @@ router.post('/', validate(...titleAndDateRules({ required: true }), ...OPTIONAL_
 
 /**
  * PATCH /api/events/:id  (#74, front-end: updateEvent)
- * Body: any of { applicationId, type, title, date, time, notes, reminder }
+ * Body: any of { applicationId, type, title, date, time, notes, roundType, interviewer, reminder }
  * 200 -> the updated event. 404 not found. 400 a field fails its check (same checks as create).
  */
 router.patch('/:id', validate(...titleAndDateRules({ required: false }), ...OPTIONAL_FIELD_RULES), async (req, res) => {
@@ -150,19 +169,10 @@ router.patch('/:id', validate(...titleAndDateRules({ required: false }), ...OPTI
 
 /**
  * DELETE /api/events/:id  (#74, front-end: deleteEvent)
- * Also removes the matching interview round, like the front-end mockApi.js does.
  * 200 -> { ok: true }. 404 not found.
  */
 router.delete('/:id', async (req, res) => {
   const event = await findEvent(req)
-
-  // An interview event belongs to an interview round on its application, so delete that round too
-  const linked = await findRoundForEvent(event)
-  if (linked) {
-    linked.round.deleteOne()
-    await linked.application.save()
-  }
-
   await event.deleteOne()
   res.json({ ok: true })
 })

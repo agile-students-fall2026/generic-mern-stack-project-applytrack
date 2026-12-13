@@ -10,9 +10,18 @@ import {
   TextArea,
   TextField,
 } from '../../components'
-import { EVENT_TYPES, REMINDER_OPTIONS } from '../../constants'
+import { EVENT_TYPES, REMINDER_OPTIONS, ROUND_TYPES } from '../../constants'
+import AddToCalendarButton from './AddToCalendarButton'
 
-export default function EventForm({ form, onChange, errors = {}, applications = [], currentApplication = null }) {
+// calendarEventId: the saved event's id, to show "Add to calendar" in the Reminder section (Edit Event only)
+export default function EventForm({
+  form,
+  onChange,
+  errors = {},
+  applications = [],
+  currentApplication = null,
+  calendarEventId = null,
+}) {
   function update(field, value) {
     onChange({
       ...form,
@@ -113,6 +122,25 @@ export default function EventForm({ form, onChange, errors = {}, applications = 
 
         <SegmentedControl label="Type" options={types} value={form.type} onChange={(value) => update('type', value)} />
 
+        {/* Interview details: only shown when the event is an interview */}
+        {form.type === 'interview' && (
+          <>
+            <SegmentedControl
+              label="Round type"
+              options={ROUND_TYPES}
+              value={form.roundType}
+              onChange={(value) => update('roundType', value)}
+            />
+
+            <TextField
+              label="Interviewer"
+              placeholder="Name"
+              value={form.interviewer}
+              onChange={(value) => update('interviewer', value)}
+            />
+          </>
+        )}
+
         <TextField
           label="Title"
           value={form.title}
@@ -159,6 +187,9 @@ export default function EventForm({ form, onChange, errors = {}, applications = 
           onChange={(value) => update('reminderBefore', value)}
           disabled={!form.reminderEnabled}
         />
+
+        {/* Also get reminded by the user's own calendar app */}
+        {calendarEventId && <AddToCalendarButton eventId={calendarEventId} fullWidth />}
       </FormSection>
     </div>
   )
