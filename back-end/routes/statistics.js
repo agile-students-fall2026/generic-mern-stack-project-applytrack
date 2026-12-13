@@ -40,11 +40,45 @@ function averageDaysToFirstResponse(applications) {
   return Math.round(average * 10) / 10
 }
 
+/** part / whole as a whole-number percent, or 0 when whole is 0. */
+function percent(part, whole) {
+  return whole ? Math.round((part / whole) * 100) : 0
+}
+
+/** True if the application has ever had one of these statuses, now or in its status history. */
+function hasEverReached(application, statuses) {
+  return (
+    statuses.includes(application.status) ||
+    (application.statusHistory ?? []).some((change) => statuses.includes(change.status))
+  )
+}
+
+/**
+ * How many applications made it to each stage, and the percent that moved on between stages.
+ * Uses the status history, so an application that had an interview and was then rejected still counts as
+ * interviewed. An offer doesn't always come after an interview, so:
+ *   interviewToOffer: of the applications with an interview, the percent that also got an offer
+ *   appliedToOffer:   the percent of all applications that got an offer, with or without an interview
+ */
+function stageConversion(applications) {
+  const interviewed = applications.filter((application) => hasEverReached(application, ['interview']))
+  const offered = applications.filter((application) => hasEverReached(application, ['offer']))
+  const offeredAfterInterview = interviewed.filter((application) => hasEverReached(application, ['offer']))
+  return {
+    applied: applications.length,
+    interview: interviewed.length,
+    offer: offered.length,
+    appliedToInterview: percent(interviewed.length, applications.length),
+    interviewToOffer: percent(offeredAfterInterview.length, interviewed.length),
+    appliedToOffer: percent(offered.length, applications.length),
+  }
+}
+
 /**
  * GET /api/statistics  (#77, front-end: getStatistics)
  * Counts the logged-in user's active (not archived) applications.
  * 200 -> { totalApplied, active, interviews, offers, rejections, responseRate, countByStatus,
- *          avgDaysToFirstResponse }
+ *          avgDaysToFirstResponse, conversion }
  */
 router.get('/', async (req, res) => {
   // Only this user's applications; archived ones are left out. Only the fields used below are loaded.
@@ -69,15 +103,17 @@ router.get('/', async (req, res) => {
     totalApplied: applications.length,
     // Still in progress: not an offer and not rejected
     active: applications.filter((application) => !FINAL_STATUSES.includes(application.status)).length,
-    // An offer means there was an interview, so offers count
-    interviews: applications.filter((application) => ['interview', 'offer'].includes(application.status)).length,
+    // Applications at the interview stage right now (an offer doesn't always mean there was an interview)
+    interviews: countByStatus.interview ?? 0,
     offers: countByStatus.offer ?? 0,
     rejections: countByStatus.rejected ?? 0,
     // Percent of applications that got a response, as a whole number
-    responseRate: applications.length ? Math.round((responded / applications.length) * 100) : 0,
+    responseRate: percent(responded, applications.length),
     countByStatus,
     // Average days from applying to the first status change after "applied"; null when there is none yet
     avgDaysToFirstResponse: averageDaysToFirstResponse(applications),
+    // e.g. { applied: 10, interview: 5, offer: 2, appliedToInterview: 50, interviewToOffer: 40, appliedToOffer: 20 }
+    conversion: stageConversion(applications),
   })
 })
 
