@@ -9,6 +9,8 @@ import { body } from 'express-validator'
 import { Application, Event } from '../models/index.js'
 import { httpError } from '../middleware/errors.js'
 import { validate } from '../middleware/validate.js'
+import { buildEventIcs } from '../utils/calendar.js'
+import { ROUND_TYPE_LABELS } from '../utils/labels.js'
 
 const router = Router()
 
@@ -29,7 +31,7 @@ const EDITABLE_FIELDS = [
 const EVENT_TYPES = ['deadline', 'interview', 'follow-up', 'other']
 const REMINDER_OPTIONS = ['1-hour', '2-hours', '1-day', '2-days', '1-week']
 // The round types an interview event can have (same as the Interview Round screen)
-const ROUND_TYPES = ['phone', 'technical', 'behavioral', 'final', 'other']
+const ROUND_TYPES = Object.keys(ROUND_TYPE_LABELS)
 
 // Title and date. In POST they're required; in PATCH they can be left out, but not changed to empty.
 function titleAndDateRules({ required }) {
@@ -119,6 +121,23 @@ router.get('/', async (req, res) => {
  */
 router.get('/:id', async (req, res) => {
   res.json(await findEvent(req))
+})
+
+/**
+ * GET /api/events/:id/calendar.ics  (front-end: downloadEventCalendar)
+ * The event as an .ics file that opens in Google Calendar, Apple Calendar and Outlook (utils/calendar.js).
+ * 200 -> the file itself, as a download. 404 not found (also for another user's event).
+ */
+router.get('/:id/calendar.ics', async (req, res) => {
+  const event = await findEvent(req)
+  // The linked application gives the company and position (only this user's)
+  const application = event.applicationId
+    ? await Application.findOne({ _id: event.applicationId, user: req.user.id }).lean()
+    : null
+
+  // res.attachment() tells the browser to download the file with this name
+  res.attachment(`applytrack-${event.id}.ics`)
+  res.type('text/calendar').send(buildEventIcs(event, application))
 })
 
 /**

@@ -13,6 +13,15 @@ export const STATUS_LABELS = {
   rejected: 'Rejected',
 }
 
+// The round type of an interview event (ROUND_TYPES in the front-end)
+export const ROUND_TYPE_LABELS = {
+  phone: 'Screen',
+  technical: 'Technical',
+  behavioral: 'Behavioral',
+  final: 'Final',
+  other: 'Other',
+}
+
 export const JOB_TYPE_LABELS = {
   internship: 'Internship',
   'full-time': 'Full-time',
