@@ -1,6 +1,7 @@
 import { Page, LoadingState, ErrorState, StatCard, StatCardBar, CompoundBar, StatusBarChart } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import { api } from '../../api'
+import SourceResponseRates from './SourceResponseRates'
 import './Statistics.css'
 
 /**
@@ -63,6 +64,9 @@ export default function Statistics() {
         <StatCard label="Offers" value={formatNumber(offers)} />
       </div>
       <StatCardBar label="Response Rate" value={formatPercent(responseRate)} percentage={responseRate} />
+
+      <h3>Response Rate by Source</h3>
+      <SourceResponseRates bySource={stats.responseRateBySource} />
 
       <h3>Application Status</h3>
       <StatusBarChart
