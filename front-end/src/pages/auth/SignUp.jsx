@@ -122,7 +122,7 @@ export default function SignUp() {
       <SuccessDialog
         open={created}
         title="Account created!"
-        message="Welcome to ApplyTrack"
+        message="Welcome to ApplyTrack! We've emailed you a link to confirm your address."
         doneLabel="Get started"
         onDone={() => navigate('/home', { replace: true })}
       />

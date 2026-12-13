@@ -16,6 +16,7 @@ import {
 } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import { todayString } from '../../utils/format'
+import VerifyEmailBanner from './VerifyEmailBanner'
 import './Home.css'
 
 const NEXT_UP_COUNT = 3
@@ -79,6 +80,9 @@ export default function Home() {
         </>
       }
     >
+      {/* Until the email address is confirmed (#245); accounts from before that are already verified */}
+      {user.emailVerified === false && <VerifyEmailBanner email={user.email} />}
+
       <div className="stat-grid">
         <StatCard value={stats.totalApplied} label="Total applied" />
         <StatCard value={stats.active} label="Active" />
