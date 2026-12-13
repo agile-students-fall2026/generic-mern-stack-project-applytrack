@@ -34,3 +34,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Offer respond-by date (#16); red once it has passed */
+.application-card__deadline {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.application-card__deadline--passed {
+  color: var(--color-danger);
+}
+
+/* Small phones: no logo, so the company and position have room next to the status badge */
+@media (max-width: 359px) {
+  .application-card .avatar {
+    display: none;
+  }
+}
