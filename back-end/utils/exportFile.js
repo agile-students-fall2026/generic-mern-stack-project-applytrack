@@ -21,7 +21,14 @@ const EXPORT_COLUMNS = [
   { header: 'Recruiter email', value: (item) => item.recruiters?.[0]?.email },
   { header: 'Resume used', value: (item) => item.resume?.fileName },
   { header: 'Notes', value: (item) => item.notes },
+  // All activity notes in one cell, one per line (CSV allows line breaks inside a quoted cell)
+  { header: 'Activity', value: (item) => activityLines(item.activity).join('\n') },
 ]
+
+/** The activity notes as text lines, oldest first: "2026-12-01: Emailed the recruiter" */
+function activityLines(activity = []) {
+  return [...activity].sort((a, b) => a.date.localeCompare(b.date)).map((note) => `${note.date}: ${note.text}`)
+}
 
 /**
  * Puts a value in quotes for CSV, so commas and line breaks inside it don't split the cell.
@@ -70,6 +77,8 @@ export function buildPdf(applications, today) {
     if (details) lines.push({ text: details })
     if (item.jobPostingUrl) lines.push({ text: item.jobPostingUrl })
     if (item.notes) lines.push({ text: `Notes: ${item.notes}` })
+    // The activity log, one note per line, oldest first
+    for (const line of activityLines(item.activity)) lines.push({ text: `- ${line}` })
     lines.push({ text: '' }) // a blank line between applications
   }
   return createTextPdf(lines)

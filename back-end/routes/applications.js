@@ -459,4 +459,63 @@ router.delete('/:id/rounds/:roundId', async (req, res) => {
   res.json({ ok: true })
 })
 
+/* ===================== Activity notes log ===================== */
+
+// The check for a note's text. It's a function so each route gets its own copy: calling .optional()
+// on a shared rule would change it for every route that uses it.
+function noteTextRule() {
+  return body('text')
+    .isString()
+    .withMessage('Note text is required')
+    .trim()
+    .notEmpty()
+    .withMessage('Note text is required')
+    .isLength({ max: 500 })
+    .withMessage('A note can be at most 500 characters')
+}
+const NOTE_DATE_RULE = body('date', 'Enter a valid note date').optional({ values: 'falsy' }).isISO8601()
+
+/** The note with the id from the URL, or a 404 */
+function findNote(application, noteId) {
+  const note = application.activity.id(noteId)
+  if (!note) throw httpError(404, 'Note not found')
+  return note
+}
+
+/**
+ * POST /api/applications/:id/activity  (front-end: addActivityNote)
+ * Body: { text, date }. The date is optional and defaults to today.
+ * 201 -> the new note (with its new id). 404 application not found. 400 a field fails its check.
+ */
+router.post('/:id/activity', validate(noteTextRule(), NOTE_DATE_RULE), async (req, res) => {
+  const application = await findOwnApplication(req)
+  application.activity.push({ text: req.body.text, date: req.body.date || todayString() })
+  await application.save()
+  res.status(201).json(application.activity.at(-1)) // the note as saved, with its id
+})
+
+/**
+ * PATCH /api/applications/:id/activity/:noteId  (front-end: updateActivityNote)
+ * Body: any of { text, date }
+ * 200 -> the updated note. 404 application or note not found. 400 a field fails its check.
+ */
+router.patch('/:id/activity/:noteId', validate(noteTextRule().optional(), NOTE_DATE_RULE), async (req, res) => {
+  const application = await findOwnApplication(req)
+  const note = findNote(application, req.params.noteId)
+  if (req.body.text !== undefined) note.text = req.body.text
+  if (req.body.date) note.date = req.body.date
+  await application.save()
+  res.json(note)
+})
+
+/**
+ * DELETE /api/applications/:id/activity/:noteId  (front-end: deleteActivityNote)
+ * 200 -> { ok: true }. 404 application or note not found.
+ */
+router.delete('/:id/activity/:noteId', async (req, res) => {
+  const application = await findOwnApplication(req)
+  findNote(application, req.params.noteId).deleteOne() // takes the note out of the list
+  await application.save()
+  res.json({ ok: true })
+})
 export default router

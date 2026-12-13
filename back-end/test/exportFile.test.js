@@ -87,4 +87,17 @@ describe('buildPdf', () => {
     const pdf = buildPdf([saved], '2026-11-20').toString('latin1')
     expect(pdf).to.contain('Saved - apply by Jan 15, 2027')
   })
+
+  // Each activity note gets its own line, oldest first
+  it('lists the activity notes, oldest first', () => {
+    const activity = [
+      { date: '2026-12-05', text: 'Got a call back' },
+      { date: '2026-12-01', text: 'Emailed the recruiter' },
+    ]
+    const pdf = buildPdf([{ ...stripe, activity }], '2026-11-20').toString('latin1')
+    const first = pdf.indexOf('- 2026-12-01: Emailed the recruiter')
+    const second = pdf.indexOf('- 2026-12-05: Got a call back')
+    expect(first).to.be.greaterThan(-1)
+    expect(second).to.be.greaterThan(first)
+  })
 })
