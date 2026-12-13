@@ -22,6 +22,7 @@ export default function AddApplication() {
     applyBy: '',
     status: 'applied',
     jobType: 'internship',
+    source: '',
     location: '',
     jobPostingUrl: '',
     notes: '',

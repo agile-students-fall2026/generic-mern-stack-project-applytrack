@@ -24,6 +24,16 @@ export const JOB_TYPES = [
   { value: 'part-time', label: 'Part-time' },
 ]
 
+// Where the student found the job (#240), same values as back-end/utils/labels.js
+export const SOURCES = [
+  { value: 'linkedin', label: 'LinkedIn' },
+  { value: 'handshake', label: 'Handshake' },
+  { value: 'company-website', label: 'Company website' },
+  { value: 'referral', label: 'Referral' },
+  { value: 'career-fair', label: 'Career fair' },
+  { value: 'other', label: 'Other' },
+]
+
 export const EVENT_TYPES = [
   { value: 'deadline', label: 'Deadline' },
   { value: 'interview', label: 'Interview' },
