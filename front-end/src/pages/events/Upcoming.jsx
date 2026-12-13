@@ -78,7 +78,11 @@ export default function Upcoming() {
 
   return (
     <Page title="Upcoming" action={<IconButton icon="plus" label="Add event" variant="primary" to="/events/new" />}>
-      <Calendar selectedDate={selectedDate} onSelectDate={handleSelectDate} />
+      <Calendar
+        selectedDate={selectedDate}
+        onSelectDate={handleSelectDate}
+        eventDates={events.map((event) => event.date)}
+      />
 
       {selectedDate && (
         <section className="home__section">

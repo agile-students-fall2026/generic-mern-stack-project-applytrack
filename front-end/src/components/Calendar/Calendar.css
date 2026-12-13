@@ -1,4 +1,5 @@
 .calendar {
+  align-self: center; /* centered when the page is wider than the calendar (tablets and laptops) */
   width: 100%;
   max-width: 600px;
   padding: 20px;
@@ -103,12 +104,20 @@
   min-width: 0;
 }
 
-/* Today Indicator */
-.calendar-block-today-indicator {
-  position: absolute;
-  bottom: var(--space-2);
-  width: var(--space-2);
-  height: var(--space-2);
+/* Dot under days that have events (on today's dark background, it's light). Every day has the space
+   for it, so the numbers stay lined up whether or not a day has a dot. */
+.calendar-block-event-indicator {
+  width: 5px;
+  height: 5px;
+  margin-top: 3px;
   border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.calendar-block-event-indicator--none {
+  visibility: hidden;
+}
+
+.calendar-block--today .calendar-block-event-indicator {
   background: var(--color-on-primary);
 }

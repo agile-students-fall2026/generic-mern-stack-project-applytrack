@@ -1,6 +1,9 @@
 import './Calendar.css'
 
-export function CalendarBlock({ date, isToday = false, isSelected = false, onSelect }) {
+/**
+ * One day on the calendar. A dot under the number means the day has events.
+ */
+export function CalendarBlock({ date, isToday = false, isSelected = false, hasEvents = false, onSelect }) {
   if (date === null) {
     {
       /* empty calendar cell*/
@@ -15,9 +18,18 @@ export function CalendarBlock({ date, isToday = false, isSelected = false, onSel
   ].join(' ')
 
   return (
-    <button type="button" className={classes} onClick={onSelect} aria-pressed={isSelected}>
+    <button
+      type="button"
+      className={classes}
+      onClick={onSelect}
+      aria-pressed={isSelected}
+      aria-label={hasEvents ? `${date}, has events` : String(date)}
+    >
       <span className="calendar-block-day">{date}</span>
-      {isToday && <span className="calendar-block-today-indicator" />}
+      <span
+        className={`calendar-block-event-indicator ${hasEvents ? '' : 'calendar-block-event-indicator--none'}`}
+        aria-hidden="true"
+      />
     </button>
   )
 }

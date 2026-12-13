@@ -3,16 +3,22 @@ import { useState } from 'react'
 import { CalendarBlock } from './CalendarBlock'
 import { Card } from '../Card/Card'
 
-// Update CalendarBlock to accept and use the isToday prop
-
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 function toDateString(year, month, day) {
   return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
-export function Calendar({ selectedDate, onSelectDate }) {
+/**
+ * A month calendar. Today is highlighted, and days that have events get a dot.
+ *
+ * @param selectedDate  the selected day as "YYYY-MM-DD", or ''
+ * @param onSelectDate  called with a day as "YYYY-MM-DD" when it's tapped
+ * @param eventDates    the days that have events, as "YYYY-MM-DD" strings (repeats are fine)
+ */
+export function Calendar({ selectedDate, onSelectDate, eventDates = [] }) {
   const [currentDate, setCurrentDate] = useState(new Date())
+  const daysWithEvents = new Set(eventDates)
 
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
@@ -73,6 +79,7 @@ export function Calendar({ selectedDate, onSelectDate }) {
               year === new Date().getFullYear()
             }
             isSelected={day !== null && toDateString(year, month, day) === selectedDate}
+            hasEvents={day !== null && daysWithEvents.has(toDateString(year, month, day))}
             onSelect={() => onSelectDate?.(toDateString(year, month, day))}
           />
         ))}
