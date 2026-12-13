@@ -16,19 +16,34 @@ import { useAuth } from '../../hooks/useAuth'
 import './Profile.css'
 
 /**
- * Profile screen: account summary, links to account settings, theme choice and log out.
- * Issues: #36, #102, #11 · Wireframe: ux-design/prototype/profile.png · Pop-up: log-out.png
+ * Profile screen: account summary, links to account settings, theme choice, log out and log out of all devices.
+ * Issues: #36, #102, #11, #235 · Wireframe: ux-design/prototype/profile.png · Pop-up: log-out.png
  */
 export default function Profile() {
-  const { logOut } = useAuth()
+  const { logOut, logOutAllDevices } = useAuth()
   const { data: user, loading, error, reload } = useApi(() => api.getCurrentUser(), [])
   const [confirmLogOut, setConfirmLogOut] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
+  const [confirmLogOutAll, setConfirmLogOutAll] = useState(false)
+  const [logOutAllError, setLogOutAllError] = useState('')
 
   // After logging out, the app's route guard takes the user to the Welcome screen.
   async function handleLogOut() {
     setLoggingOut(true)
     await logOut()
+  }
+
+  // Ends every session, this one included; the route guard then takes the user to Log In (#235).
+  async function handleLogOutAll() {
+    setLoggingOut(true)
+    setLogOutAllError('')
+    try {
+      await logOutAllDevices()
+    } catch (err) {
+      setLogOutAllError(err.message)
+      setLoggingOut(false)
+      setConfirmLogOutAll(false)
+    }
   }
 
   return (
@@ -63,6 +78,14 @@ export default function Profile() {
           <Button variant="secondary" fullWidth icon="log-out" onClick={() => setConfirmLogOut(true)}>
             Log out
           </Button>
+          <Button variant="ghost" fullWidth onClick={() => setConfirmLogOutAll(true)}>
+            Log out of all devices
+          </Button>
+          {logOutAllError && (
+            <p className="field__error" role="alert">
+              {logOutAllError}
+            </p>
+          )}
         </>
       )}
 
@@ -74,6 +97,16 @@ export default function Profile() {
         loading={loggingOut}
         onConfirm={handleLogOut}
         onCancel={() => setConfirmLogOut(false)}
+      />
+
+      <ConfirmDialog
+        open={confirmLogOutAll}
+        title="Log out of all devices?"
+        message="You'll be logged out everywhere you use ApplyTrack, including this device."
+        confirmLabel="Log out all"
+        loading={loggingOut}
+        onConfirm={handleLogOutAll}
+        onCancel={() => setConfirmLogOutAll(false)}
       />
     </Page>
   )

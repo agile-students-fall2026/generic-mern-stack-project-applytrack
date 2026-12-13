@@ -7,7 +7,7 @@ import { body } from 'express-validator'
 import { httpError } from '../middleware/errors.js'
 import { validate } from '../middleware/validate.js'
 import { Application, Event, PasswordReset, User } from '../models/index.js'
-import { findUserByEmail, hashPassword, passwordMatches } from '../utils/auth.js'
+import { createToken, endAllSessions, findUserByEmail, hashPassword, passwordMatches } from '../utils/auth.js'
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '../utils/validation.js'
 import { getDueReminders } from '../utils/reminders.js'
 
@@ -52,7 +52,8 @@ router.patch(
 /**
  * PATCH /api/users/me/password  (#37, front-end: changePassword)
  * Body: { currentPassword, newPassword }
- * 200 -> { ok: true }. 400 current password is wrong or the new one is too short.
+ * Also logs out every other device (#235): their tokens stop working, and this device gets a new one.
+ * 200 -> { ok: true, token }. 400 current password is wrong or the new one is too short.
  */
 router.patch(
   '/me/password',
@@ -70,10 +71,20 @@ router.patch(
     }
 
     req.user.passwordHash = await hashPassword(newPassword)
-    await req.user.save()
-    res.json({ ok: true })
+    await endAllSessions(req.user) // saves the new password too
+    res.json({ ok: true, token: createToken(req.user) })
   },
 )
+
+/**
+ * POST /api/users/me/logout-all  (#235, front-end: logOutAllDevices)
+ * Logs out every device, this one included: every login token made so far stops working.
+ * 200 -> { ok: true }
+ */
+router.post('/me/logout-all', async (req, res) => {
+  await endAllSessions(req.user)
+  res.json({ ok: true })
+})
 
 /**
  * DELETE /api/users/me  (#38, front-end: deleteAccount)

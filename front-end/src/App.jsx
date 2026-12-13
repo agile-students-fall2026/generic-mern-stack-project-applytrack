@@ -33,13 +33,15 @@ import Statistics from './pages/stats/Statistics'
 /**
  * Screens inside this need a logged-in user. Someone who just logged out (or deleted their account)
  * goes to Welcome; anyone else is sent to Log In and brought back to this page afterwards.
+ * After "Log out of all devices" (#235), Log In explains why and then goes to Home.
  */
 function RequireAuth() {
-  const { isLoggedIn, justLoggedOut } = useAuth()
+  const { isLoggedIn, justLoggedOut, loginNotice } = useAuth()
   const location = useLocation()
   if (!isLoggedIn) {
     if (justLoggedOut) return <Navigate to="/" replace />
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    const from = location.pathname === '/profile' ? undefined : location.pathname
+    return <Navigate to="/login" replace state={{ from, notice: loginNotice }} />
   }
   return <Outlet />
 }

@@ -55,6 +55,13 @@ export default function LogIn() {
       </div>
 
       <form className="auth__form" onSubmit={handleSubmit} noValidate>
+        {/* Why the user has to log in again, e.g. after "Log out of all devices" (#235) */}
+        {location.state?.notice && !formError && (
+          <p className="auth__notice" role="status">
+            <Icon name="log-out" size={18} />
+            {location.state.notice}
+          </p>
+        )}
         {formError && (
           <p className="auth__form-error" role="alert">
             <Icon name="alert" size={18} />

@@ -35,6 +35,16 @@ function saveToken(token) {
   }
 }
 
+// Tells the app when the server stops accepting our token, e.g. after "Log out of all devices" on another
+// device (#235). AuthProvider listens, so the app goes to Log In instead of showing errors.
+const sessionEvents = new EventTarget()
+
+/** Calls listener() when the server refuses our token. Returns a function that stops listening. */
+function onSessionEnded(listener) {
+  sessionEvents.addEventListener('ended', listener)
+  return () => sessionEvents.removeEventListener('ended', listener)
+}
+
 /**
  * Send a request to the back-end and return the JSON it responds with.
  * If the server responds with an error, this throws an Error with the server's message,
@@ -59,8 +69,11 @@ async function request(method, path, body) {
 
   const data = await response.json().catch(() => null)
   if (!response.ok) {
-    // Our token was refused (expired, or the account is gone): forget it so the next visit asks to log in.
-    if (response.status === 401 && token) saveToken(null)
+    // Our token was refused (expired, logged out everywhere, or the account is gone): forget it and tell the app.
+    if (response.status === 401 && token) {
+      saveToken(null)
+      sessionEvents.dispatchEvent(new Event('ended'))
+    }
     if (data?.error) throw new Error(data.error)
     // Our server always explains its errors, so an empty 5xx means it couldn't be reached (e.g. it isn't running).
     if (response.status >= 500) throw unreachable
@@ -94,6 +107,20 @@ async function logOut() {
   } finally {
     saveToken(null) // log out on this device even if the server couldn't be reached
   }
+  return { ok: true }
+}
+
+/** Logs out every device, this one included (#235). */
+async function logOutAllDevices() {
+  await request('POST', '/users/me/logout-all')
+  saveToken(null)
+  return { ok: true }
+}
+
+/** Changing the password logs out the other devices; the server sends a new token so this one stays logged in. */
+async function changePassword({ currentPassword, newPassword }) {
+  const { token } = await request('PATCH', '/users/me/password', { currentPassword, newPassword })
+  saveToken(token)
   return { ok: true }
 }
 
@@ -237,6 +264,7 @@ export const httpApi = {
 
   // auth
   hasSession,
+  onSessionEnded,
   logIn,
   signUp,
   logOut,
@@ -247,8 +275,8 @@ export const httpApi = {
   // account
   getCurrentUser: () => request('GET', '/users/me'),
   updateCurrentUser: (changes) => request('PATCH', '/users/me', changes),
-  changePassword: ({ currentPassword, newPassword }) =>
-    request('PATCH', '/users/me/password', { currentPassword, newPassword }),
+  changePassword,
+  logOutAllDevices,
   deleteAccount,
   // export
   exportApplications,

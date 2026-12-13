@@ -27,6 +27,9 @@ const userSchema = new mongoose.Schema(
     avatarUrl: { type: String, default: '' },
     notificationSettings: { type: notificationSettingsSchema, default: () => ({}) },
     lastWeeklySummaryAt: { type: Date, default: null }, // when the weekly summary email was last sent
+    // Goes up by 1 to log out every device: login tokens carry the version they were made with,
+    // and requireAuth only accepts the current one (#235)
+    sessionVersion: { type: Number, default: 0 },
   },
   {
     timestamps: true, // adds createdAt and updatedAt
