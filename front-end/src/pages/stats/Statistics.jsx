@@ -7,6 +7,9 @@ import {
   CompoundBar,
   StatusBarChart,
   Icon,
+  Card,
+  EmptyState,
+  Button,
 } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import { api } from '../../api'
@@ -98,6 +101,26 @@ export default function Statistics() {
   const responseRate = stats.responseRate ?? 0
   const conversion = stats.conversion ?? {}
   const byJobType = stats.responseRateByJobType ?? {}
+
+  // New users (nothing applied to yet) only see what to do first, not a page of zeros
+  if (totalApplications === 0) {
+    return (
+      <Page title="Statistics">
+        <Card>
+          <EmptyState
+            icon="chart"
+            title="No statistics yet"
+            message="Add an application you've applied to, and your response rate, conversion and response times will show up here."
+            action={
+              <Button to="/applications/new" icon="plus" size="sm">
+                Add application
+              </Button>
+            }
+          />
+        </Card>
+      </Page>
+    )
+  }
 
   return (
     <Page title="Statistics">
