@@ -5,7 +5,7 @@ import { newId } from '../utils/ids.js'
 
 /**
  * The id field. Ids stay readable strings like "app-3f9c2a1b" (as in Sprint 2) instead of MongoDB's
- * default ObjectId, so the front-end, the mock data and the URLs don't change.
+ * default ObjectId, so the front-end, the demo data and the URLs don't change.
  *   _id: idField('app')
  */
 export function idField(prefix) {
