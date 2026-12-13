@@ -9,7 +9,7 @@ import { httpError } from '../middleware/errors.js'
 import { getTokenFromRequest } from '../middleware/requireAuth.js'
 import { validate } from '../middleware/validate.js'
 import { sendEmail } from '../utils/email.js'
-import { PasswordReset, User } from '../models/index.js'
+import { EmailVerification, PasswordReset, User } from '../models/index.js'
 import {
   createToken,
   endAllSessions,
@@ -19,6 +19,7 @@ import {
   normalizeEmail,
   passwordMatches,
 } from '../utils/auth.js'
+import { demoLink, sendVerificationLink } from '../utils/emailVerification.js'
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '../utils/validation.js'
 
 const router = Router()
@@ -37,6 +38,7 @@ const validPassword = (field, message = `Use at least ${MIN_PASSWORD_LENGTH} cha
  * POST /api/auth/signup  (#8, #9, #10, front-end: signUp)
  * Body: { fullName, email, password }
  * 201 -> { user, token }: the new user (never the password) and a login token, so they're logged in right away.
+ * Also emails a link to confirm the email address (#245); outside production the response includes it as verifyUrl.
  * 400 invalid input, 409 email already used.
  */
 router.post(
@@ -57,6 +59,7 @@ router.post(
         fullName,
         email,
         passwordHash: await hashPassword(password),
+        emailVerified: false, // until they open the link we email them (#245)
         avatarUrl: `https://picsum.photos/seed/${encodeURIComponent(normalizeEmail(email))}/200/200`,
       })
     } catch (error) {
@@ -65,8 +68,10 @@ router.post(
       throw error
     }
 
+    const verifyUrl = await sendVerificationLink(user)
+
     // #10: the new account is logged in straight away
-    res.status(201).json({ user, token: createToken(user) }) // the User model leaves out passwordHash
+    res.status(201).json({ user, token: createToken(user), ...demoLink(verifyUrl) }) // the User model leaves out passwordHash
   },
 )
 
@@ -148,6 +153,31 @@ router.post('/forgot-password', validate(validEmail()), async (req, res) => {
 
   res.json(process.env.NODE_ENV === 'production' ? { ok: true } : { ok: true, resetUrl })
 })
+
+/**
+ * POST /api/auth/verify-email  (#245, front-end: verifyEmail)
+ * Body: { token }  (token comes from the link in the email)
+ * Public, so the link works even on a device where the user isn't logged in.
+ * 200 -> { ok: true }. 400 the link is invalid, expired or already used.
+ */
+const INVALID_VERIFY_LINK =
+  'This link is invalid or has expired. Log in and use "Resend link" on Home to get a new one.'
+
+router.post(
+  '/verify-email',
+  validate(body('token', INVALID_VERIFY_LINK).isString().bail().notEmpty()),
+  async (req, res) => {
+    // MongoDB deletes expired links by itself, but only about once a minute, so check the time too.
+    const link = await EmailVerification.findOne({ token: req.body.token, expiresAt: { $gt: new Date() } })
+    const user = link && (await User.findById(link.user))
+    if (!user) throw httpError(400, INVALID_VERIFY_LINK)
+
+    user.emailVerified = true
+    await user.save()
+    await EmailVerification.deleteMany({ user: user.id }) // each link works only once
+    res.json({ ok: true })
+  },
+)
 
 /**
  * POST /api/auth/reset-password  (#61, front-end: resetPassword)
