@@ -12,6 +12,7 @@ import { body } from 'express-validator'
 import { validate } from '../middleware/validate.js'
 import { JOB_TYPE_LABELS, STATUS_LABELS } from '../utils/labels.js'
 import { httpError } from '../middleware/errors.js'
+import { normalize } from '../utils/text.js'
 const router = Router()
 
 /** True when a required text field is missing or only spaces */
@@ -60,11 +61,6 @@ const OPTIONAL_FIELD_RULES = [
 function resumeDetails(resume) {
   if (!resume) return null
   return { fileName: resume.fileName, url: resume.url || '', uploadedAt: resume.uploadedAt || todayString() }
-}
-
-/** Makes text easy to compare: no extra spaces and all lower case ("  Stripe  Inc " -> "stripe inc") */
-function normalize(text) {
-  return text.trim().replace(/\s+/g, ' ').toLowerCase()
 }
 
 /**
