@@ -31,6 +31,15 @@ export const EVENT_TYPES = [
   { value: 'other', label: 'Other' },
 ]
 
+// The kinds of interview round an interview event can be (roundType in back-end/routes/events.js)
+export const ROUND_TYPES = [
+  { value: 'phone', label: 'Screen' },
+  { value: 'technical', label: 'Technical' },
+  { value: 'behavioral', label: 'Behavioral' },
+  { value: 'final', label: 'Final' },
+  { value: 'other', label: 'Other' },
+]
+
 export const REMINDER_OPTIONS = [
   { value: '1-hour', label: '1 hour before' },
   { value: '2-hours', label: '2 hours before' },

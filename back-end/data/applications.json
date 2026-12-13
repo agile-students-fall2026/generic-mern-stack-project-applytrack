@@ -18,9 +18,6 @@
       { "status": "online-assessment", "date": "2026-09-15" },
       { "status": "interview", "date": "2026-10-02" }
     ],
-    "interviewRounds": [
-      { "id": "round-1", "name": "Technical phone screen", "type": "technical", "date": "2026-10-06", "interviewer": "Daniel Ortiz", "notes": "Two medium array questions. Went well." }
-    ],
     "offer": null
   },
   {
@@ -41,7 +38,6 @@
       { "status": "applied", "date": "2026-09-20" },
       { "status": "online-assessment", "date": "2026-10-14" }
     ],
-    "interviewRounds": [],
     "offer": null
   },
   {
@@ -59,7 +55,6 @@
     "notes": "Portfolio link included in the application.",
     "archived": false,
     "statusHistory": [{ "status": "applied", "date": "2026-10-12" }],
-    "interviewRounds": [],
     "offer": null
   },
   {
@@ -81,10 +76,6 @@
       { "status": "recruiter-screen", "date": "2026-09-03" },
       { "status": "interview", "date": "2026-09-17" },
       { "status": "offer", "date": "2026-10-09" }
-    ],
-    "interviewRounds": [
-      { "id": "round-2", "name": "Round 1 · Coding", "type": "technical", "date": "2026-09-17", "interviewer": "Alex Kim", "notes": "OCaml was not required." },
-      { "id": "round-3", "name": "Round 2 · Final", "type": "final", "date": "2026-09-29", "interviewer": "Sam Patel", "notes": "" }
     ],
     "offer": {
       "baseSalary": "$12,500/month",
@@ -115,7 +106,6 @@
       { "status": "applied", "date": "2026-09-02" },
       { "status": "rejected", "date": "2026-10-01" }
     ],
-    "interviewRounds": [],
     "offer": null
   },
   {
@@ -136,7 +126,6 @@
       { "status": "applied", "date": "2026-09-28" },
       { "status": "recruiter-screen", "date": "2026-10-20" }
     ],
-    "interviewRounds": [],
     "offer": null
   },
   {
@@ -154,7 +143,6 @@
     "notes": "",
     "archived": false,
     "statusHistory": [{ "status": "applied", "date": "2026-10-18" }],
-    "interviewRounds": [],
     "offer": null
   },
   {
@@ -175,7 +163,6 @@
       { "status": "applied", "date": "2026-09-11" },
       { "status": "interview", "date": "2026-10-16" }
     ],
-    "interviewRounds": [],
     "offer": null
   },
   {
@@ -196,7 +183,6 @@
       { "status": "applied", "date": "2025-09-14" },
       { "status": "rejected", "date": "2025-10-30" }
     ],
-    "interviewRounds": [],
     "offer": null
   },
   {
@@ -214,10 +200,9 @@
     "notes": "",
     "archived": true,
     "statusHistory": [{ "status": "applied", "date": "2025-10-02" }],
-    "interviewRounds": [],
     "offer": null
   },
-    {
+  {
     "id": "app-11",
     "company": "Notion",
     "position": "Software Engineer Intern, Platform",
@@ -235,10 +220,6 @@
       { "status": "applied", "date": "2026-09-25" },
       { "status": "recruiter-screen", "date": "2026-10-05" },
       { "status": "interview", "date": "2026-10-14" }
-    ],
-    "interviewRounds": [
-      { "id": "round-1", "name": "Recruiter call", "type": "phone", "date": "2026-10-05", "interviewer": "Priya Shah", "notes": "Talked about timeline and team matching." },
-      { "id": "round-2", "name": "Technical interview", "type": "technical", "date": "2026-10-20", "interviewer": "Leo Park", "notes": "Graph problem, then a short system design discussion." }
     ],
     "offer": null
   },
@@ -262,10 +243,6 @@
       { "status": "interview", "date": "2026-10-01" },
       { "status": "offer", "date": "2026-10-24" }
     ],
-    "interviewRounds": [
-      { "id": "round-1", "name": "Pair programming", "type": "technical", "date": "2026-10-03", "interviewer": "Hannah Kim", "notes": "Built a small REST endpoint together." },
-      { "id": "round-2", "name": "Life story", "type": "behavioral", "date": "2026-10-09", "interviewer": "Omar Haddad", "notes": "Talked about past projects and motivation." }
-    ],
     "offer": {
       "baseSalary": "$9,000/month",
       "signingBonus": "$3,000",
@@ -277,5 +254,4 @@
       "notes": "Ask whether the start date is flexible."
     }
   }
-  
 ]

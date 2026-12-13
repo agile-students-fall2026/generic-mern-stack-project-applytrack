@@ -14,7 +14,8 @@ import {
   SectionHeader,
 } from '../../components'
 import { useApi } from '../../hooks/useApi'
-import { formatTime, parseDate } from '../../utils/format'
+import { formatEventType, formatTime, parseDate } from '../../utils/format'
+import AddToCalendarButton from './AddToCalendarButton'
 import './ViewEvent.css'
 
 // Load the event and its related application
@@ -33,19 +34,6 @@ function formatTimeRange(start, end) {
   }
   if (start) return formatTime(start)
   return `Ends ${formatTime(end)}`
-}
-
-function getEventType(type) {
-  const labels = {
-    interview: 'Interview',
-    deadline: 'Deadline',
-    follow_up: 'Follow-up',
-    'follow-up': 'Follow-up',
-    networking: 'Networking',
-    other: 'Other',
-  }
-
-  return labels[type] || type || 'Event'
 }
 
 // Event Details screen
@@ -125,7 +113,7 @@ export default function ViewEvent() {
       {/* Main event card */}
       <Card>
         <div className="event-details__hero">
-          <span className="event-details__badge">{getEventType(event.type)}</span>
+          <span className="event-details__badge">{formatEventType(event)}</span>
 
           <h1 className="event-details__title">{event.title}</h1>
 
@@ -134,6 +122,10 @@ export default function ViewEvent() {
               {application.company}
               {application.position && ` · ${application.position}`}
             </p>
+          )}
+
+          {event.type === 'interview' && event.interviewer && (
+            <p className="event-details__subtitle">with {event.interviewer}</p>
           )}
 
           <div className="event-details__divider" />
@@ -147,6 +139,9 @@ export default function ViewEvent() {
 
               <p className="event-details__date-subtitle">{dateSubtitle}</p>
             </div>
+
+            {/* Download as an .ics file for the user's own calendar (only once it has a date) */}
+            {event.date && <AddToCalendarButton eventId={event.id} className="event-details__calendar" />}
           </div>
 
           {/* Notes inside the main card */}

@@ -12,8 +12,10 @@ models/           one mongoose model per collection: User, Application, Event, P
 data/
   *.json          the demo data (users, applications, events)
   seed.js         seedDatabase(): clears the database and loads the demo data
+  migrateInterviewRounds.js  one-time move of old interview rounds into interview events
 scripts/
   seed.js         npm run seed
+  migrateInterviewRounds.js  npm run migrate:rounds
 middleware/
   errors.js       httpError(), notImplemented, and the handlers for 404s and errors
   requireAuth.js  runs before private routes: checks the login token and loads req.user from the database
@@ -44,6 +46,8 @@ The database is a free MongoDB Atlas cluster. **One person** creates it and shar
 5. Load the demo data once with `npm run seed` (in `back-end/`). Then log in as **alex.morgan@university.example** / **password123**.
 
 `npm run seed` deletes everything in the database and loads the demo data again, so run it whenever the data gets messy, and tell the team first: we all share one database.
+
+`npm run migrate:rounds` moves interview rounds saved before they became interview events (`application.interviewRounds`) into interview events. It keeps everyone's other data and is safe to run more than once.
 
 When the server starts, it prints `Connected to MongoDB database "applytrack"`. If it can't connect, it says why and stops. Usually `MONGODB_URI` is missing, the password is wrong, or Network Access doesn't allow your IP. `GET /api/health` also shows `"database": "connected"`.
 
@@ -132,7 +136,7 @@ router.get('/:id', async (req, res) => {
 | `.length` of a filtered list | `Application.countDocuments({ user: req.user.id })` |
 | sort the array | `Application.find(...).sort({ dateApplied: -1 })` |
 
-Filter on fields inside lists or objects with a dot: `Event.find({ user: req.user.id, 'reminder.enabled': true })`. Interview rounds are inside the application: `application.interviewRounds.push(round)`, `application.interviewRounds.id('round-1')`, then `await application.save()`.
+Filter on fields inside lists or objects with a dot: `Event.find({ user: req.user.id, 'reminder.enabled': true })`. Activity notes are inside the application: `application.activity.push(note)`, `application.activity.id('note-1')`, then `await application.save()`.
 
 **2. Check the data with express-validator** before saving it (a course requirement). Put `validate(...)` from `middleware/validate.js` before the handler, with one rule per field the route accepts:
 

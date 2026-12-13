@@ -22,7 +22,7 @@ const eventSchema = new mongoose.Schema(
     _id: idField('event'),
     user: { type: String, ref: 'User', required: true, index: true },
     applicationId: { type: String, ref: 'Application', default: null },
-    roundId: { type: String, default: null }, // embedded interview round on the application
+    roundId: { type: String, default: null }, // the old application.interviewRounds entry it came from (migrate:rounds)
     type: {
       type: String,
       enum: ['deadline', 'interview', 'follow-up', 'other'],
@@ -32,6 +32,9 @@ const eventSchema = new mongoose.Schema(
     date: { type: String, required: true }, // "YYYY-MM-DD"
     time: { type: String, default: '' }, // "HH:mm"
     notes: { type: String, default: '' },
+    // Interview events only: the kind of round ("phone", "technical", ...) and who runs it
+    roundType: { type: String, default: '' },
+    interviewer: { type: String, default: '' },
     reminder: { type: reminderSchema, default: () => ({}) },
     reminderSentAt: Date, // set after sending the reminder to avoid duplicates
   },

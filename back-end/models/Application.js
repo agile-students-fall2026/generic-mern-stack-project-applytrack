@@ -22,6 +22,8 @@ const statusChangeSchema = new mongoose.Schema(
   { _id: false },
 )
 
+// ARCHIVED: interview rounds are now interview events (Event.roundType and Event.interviewer in models/Event.js).
+// Kept only so `npm run migrate:rounds` (data/migrateInterviewRounds.js) can move older rounds into events.
 const interviewRoundSchema = new mongoose.Schema(
   {
     _id: idField('round'),
@@ -83,7 +85,7 @@ const applicationSchema = new mongoose.Schema(
     archived: { type: Boolean, default: false },
     starred: { type: Boolean, default: false }, // starred favorites
     statusHistory: { type: [statusChangeSchema], default: [] },
-    interviewRounds: { type: [interviewRoundSchema], default: [] },
+    interviewRounds: { type: [interviewRoundSchema], default: [] }, // ARCHIVED: see interviewRoundSchema above
     activity: { type: [activityNoteSchema], default: [] }, // dated notes log
     offer: { type: offerSchema, default: null },
   },

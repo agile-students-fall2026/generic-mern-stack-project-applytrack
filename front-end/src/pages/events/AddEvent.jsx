@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../api'
 import { Button, ErrorState, LoadingState, Page, SuccessDialog } from '../../components'
+import { EVENT_TYPES } from '../../constants'
 import { useApi } from '../../hooks/useApi'
 import { hasNoErrors, validateRequired } from '../../utils/validation'
 import EventForm from './EventForm'
@@ -25,7 +26,7 @@ export default function AddEvent() {
 
   if (loading && !applications) {
     return (
-      <Page title="Add Follow-up Event" back>
+      <Page title="Add Event" back>
         <LoadingState />
       </Page>
     )
@@ -33,7 +34,7 @@ export default function AddEvent() {
 
   if (error) {
     return (
-      <Page title="Add Follow-up Event" back>
+      <Page title="Add Event" back>
         <ErrorState message={error.message} onRetry={reload} />
       </Page>
     )
@@ -44,20 +45,32 @@ export default function AddEvent() {
     ? requestedApplicationId
     : ''
 
-  return <AddEventForm applications={applications || []} initialApplicationId={initialApplicationId} />
+  // ?type=interview starts the form as an interview (from "+ Add round" on Application Details)
+  const requestedType = searchParams.get('type')
+  const initialType = EVENT_TYPES.some((option) => option.value === requestedType) ? requestedType : 'follow-up'
+
+  return (
+    <AddEventForm
+      applications={applications || []}
+      initialApplicationId={initialApplicationId}
+      initialType={initialType}
+    />
+  )
 }
 
-function AddEventForm({ applications, initialApplicationId }) {
+function AddEventForm({ applications, initialApplicationId, initialType }) {
   const navigate = useNavigate()
   const [form, setForm] = useState({
     applicationId: String(initialApplicationId),
     title: '',
-    type: 'follow-up',
+    type: initialType,
     date: '',
     time: '',
     reminderEnabled: false,
     reminderBefore: '2-hours',
     notes: '',
+    roundType: 'technical',
+    interviewer: '',
   })
   const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -121,6 +134,9 @@ function AddEventForm({ applications, initialApplicationId }) {
           before: form.reminderBefore,
         },
         notes: form.notes.trim(),
+        // Interview details are only saved for interviews
+        roundType: form.type === 'interview' ? form.roundType : '',
+        interviewer: form.type === 'interview' ? form.interviewer.trim() : '',
       })
 
       setSavedEventId(created.id)
@@ -134,7 +150,7 @@ function AddEventForm({ applications, initialApplicationId }) {
 
   return (
     <Page
-      title="Add Follow-up Event"
+      title="Add Event"
       back
       footer={
         <Button fullWidth loading={saving} onClick={handleSave}>

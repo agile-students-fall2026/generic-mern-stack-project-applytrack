@@ -4,15 +4,16 @@
   gap: var(--space-1);
 }
 
+/* Equal-width buttons in one row; on narrow screens the ones that don't fit wrap to the next row */
 .segmented__options {
   display: flex;
-  flex-wrap: wrap; /* on narrow phones, options that don't fit move to a second row instead of off the screen */
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
 .segmented__option {
-  flex: 1 1 0; /* equal widths while they fit on one row */
-  min-width: max-content; /* but never narrower than the label */
+  flex: 1 1 0;
+  min-width: max-content; /* never narrower than its label, so text isn't cut off */
   min-height: 40px;
   padding: 0 var(--space-2);
   border: var(--border-width) solid var(--color-border);

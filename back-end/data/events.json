@@ -17,6 +17,8 @@
     "date": "2026-11-03",
     "time": "10:00",
     "notes": "Three back-to-back rounds.",
+    "roundType": "final",
+    "interviewer": "Daniel Ortiz",
     "reminder": { "enabled": true, "before": "2-hours" }
   },
   {
@@ -37,6 +39,8 @@
     "date": "2026-10-29",
     "time": "14:30",
     "notes": "",
+    "roundType": "phone",
+    "interviewer": "Maria Lopez",
     "reminder": { "enabled": false, "before": "1-hour" }
   },
   {
@@ -57,6 +61,92 @@
     "date": "2026-11-12",
     "time": "11:00",
     "notes": "",
+    "roundType": "technical",
+    "interviewer": "Chris Wong",
     "reminder": { "enabled": true, "before": "1-day" }
+  },
+  {
+    "id": "event-7",
+    "applicationId": "app-1",
+    "type": "interview",
+    "title": "Technical phone screen",
+    "date": "2026-10-06",
+    "time": "",
+    "notes": "Two medium array questions. Went well.",
+    "roundType": "technical",
+    "interviewer": "Daniel Ortiz",
+    "reminder": { "enabled": false, "before": "1-day" }
+  },
+  {
+    "id": "event-8",
+    "applicationId": "app-4",
+    "type": "interview",
+    "title": "Round 1 · Coding",
+    "date": "2026-09-17",
+    "time": "",
+    "notes": "OCaml was not required.",
+    "roundType": "technical",
+    "interviewer": "Alex Kim",
+    "reminder": { "enabled": false, "before": "1-day" }
+  },
+  {
+    "id": "event-9",
+    "applicationId": "app-4",
+    "type": "interview",
+    "title": "Round 2 · Final",
+    "date": "2026-09-29",
+    "time": "",
+    "notes": "",
+    "roundType": "final",
+    "interviewer": "Sam Patel",
+    "reminder": { "enabled": false, "before": "1-day" }
+  },
+  {
+    "id": "event-10",
+    "applicationId": "app-11",
+    "type": "interview",
+    "title": "Recruiter call",
+    "date": "2026-10-05",
+    "time": "",
+    "notes": "Talked about timeline and team matching.",
+    "roundType": "phone",
+    "interviewer": "Priya Shah",
+    "reminder": { "enabled": false, "before": "1-day" }
+  },
+  {
+    "id": "event-11",
+    "applicationId": "app-11",
+    "type": "interview",
+    "title": "Technical interview",
+    "date": "2026-10-20",
+    "time": "",
+    "notes": "Graph problem, then a short system design discussion.",
+    "roundType": "technical",
+    "interviewer": "Leo Park",
+    "reminder": { "enabled": false, "before": "1-day" }
+  },
+  {
+    "id": "event-12",
+    "applicationId": "app-12",
+    "type": "interview",
+    "title": "Pair programming",
+    "date": "2026-10-03",
+    "time": "",
+    "notes": "Built a small REST endpoint together.",
+    "roundType": "technical",
+    "interviewer": "Hannah Kim",
+    "reminder": { "enabled": false, "before": "1-day" }
+  },
+  {
+    "id": "event-13",
+    "applicationId": "app-12",
+    "type": "interview",
+    "title": "Life story",
+    "date": "2026-10-09",
+    "time": "",
+    "notes": "Talked about past projects and motivation.",
+    "roundType": "behavioral",
+    "interviewer": "Omar Haddad",
+    "reminder": { "enabled": false, "before": "1-day" }
   }
 ]
