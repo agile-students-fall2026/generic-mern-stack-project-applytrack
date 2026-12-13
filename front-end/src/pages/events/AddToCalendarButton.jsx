@@ -30,16 +30,11 @@ export default function AddToCalendarButton({ eventId, className = '', fullWidth
     }
   }
 
+  // No loading={downloading}: the file comes back almost at once, so "Please wait…" would only flash.
+  // handleClick still ignores clicks while a download is running.
   return (
     <div className={className}>
-      <Button
-        variant="secondary"
-        size="sm"
-        icon="calendar"
-        fullWidth={fullWidth}
-        loading={downloading}
-        onClick={handleClick}
-      >
+      <Button variant="secondary" size="sm" icon="calendar" fullWidth={fullWidth} onClick={handleClick}>
         Add to calendar
       </Button>
 
