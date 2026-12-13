@@ -10,7 +10,7 @@ import { todayString } from '../utils/ids.js'
 import { Application, Event } from '../models/index.js'
 import { body } from 'express-validator'
 import { validate } from '../middleware/validate.js'
-import { JOB_TYPE_LABELS, STATUS_LABELS } from '../utils/labels.js'
+import { JOB_TYPE_LABELS, SOURCE_LABELS, STATUS_LABELS } from '../utils/labels.js'
 import { httpError } from '../middleware/errors.js'
 import { normalize } from '../utils/text.js'
 import { syncApplyByEvent } from '../utils/applyByEvent.js'
@@ -27,6 +27,7 @@ const EDITABLE_FIELDS = [
   'position',
   'location',
   'jobType',
+  'source',
   'status',
   'dateApplied',
   'applyBy',
@@ -40,6 +41,11 @@ const EDITABLE_FIELDS = [
 const OPTIONAL_FIELD_RULES = [
   body('status', 'Choose a valid status').optional().isIn(Object.keys(STATUS_LABELS)),
   body('jobType', 'Choose a valid job type').optional({ values: 'falsy' }).isIn(Object.keys(JOB_TYPE_LABELS)),
+  // Where the job was found (#240): one of SOURCE_LABELS, or empty for none
+  // (custom instead of isIn, because isIn would also accept a list like ["linkedin"])
+  body('source', 'Choose a valid source')
+    .optional({ values: 'falsy' })
+    .custom((value) => typeof value === 'string' && Object.hasOwn(SOURCE_LABELS, value)),
   body('dateApplied', 'Enter a valid date applied').optional({ values: 'falsy' }).isISO8601(),
   body('applyBy', 'Enter a valid apply-by date').optional({ values: 'falsy' }).isISO8601(),
   body('jobPostingUrl', 'Enter a valid job posting link').optional({ values: 'falsy' }).isURL(),
@@ -128,7 +134,7 @@ router.get('/:id', async (req, res) => {
 
 /**
  * POST /api/applications  (owner: Bertin #1, #49 recruiters, #54 resume, front-end: createApplication)
- * Body: { company, position, dateApplied, status, location, jobType, jobPostingUrl, recruiters, resume, notes }
+ * Body: { company, position, dateApplied, status, location, jobType, source, jobPostingUrl, recruiters, resume, notes }
  * Saves it in MongoDB for the logged-in user, with defaults for the fields left out.
  * 201 -> the new application. 400 a field fails its check (e.g. company missing, bad link or email).
  */
@@ -152,6 +158,7 @@ router.post(
       position: fields.position,
       location: fields.location || '',
       jobType: fields.jobType || 'internship',
+      source: fields.source || '', // #240 where the job was found
       status,
       // A saved job hasn't been applied to yet, so it has no date applied
       dateApplied: fields.dateApplied || (status === 'saved' ? '' : todayString()),

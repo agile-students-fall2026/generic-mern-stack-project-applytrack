@@ -27,3 +27,13 @@ export const JOB_TYPE_LABELS = {
   'full-time': 'Full-time',
   'part-time': 'Part-time',
 }
+
+// Where the student found the job (#240). Optional, so an application can also have no source ('').
+export const SOURCE_LABELS = {
+  linkedin: 'LinkedIn',
+  handshake: 'Handshake',
+  'company-website': 'Company website',
+  referral: 'Referral',
+  'career-fair': 'Career fair',
+  other: 'Other',
+}

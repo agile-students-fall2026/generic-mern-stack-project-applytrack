@@ -69,6 +69,7 @@ const applicationSchema = new mongoose.Schema(
     position: { type: String, required: true, trim: true },
     location: { type: String, default: '' },
     jobType: { type: String, default: '' },
+    source: { type: String, default: '' }, // where the job was found, e.g. "linkedin" (utils/labels.js), '' when not set
     status: {
       type: String,
       enum: ['saved', 'applied', 'online-assessment', 'recruiter-screen', 'interview', 'offer', 'rejected'],

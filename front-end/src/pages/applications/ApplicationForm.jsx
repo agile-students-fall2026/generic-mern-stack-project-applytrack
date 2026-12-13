@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { api } from '../../api'
 import { Button, FileUpload, FormSection, SegmentedControl, SelectField, TextArea, TextField } from '../../components'
-import { APPLICATION_STATUSES, JOB_TYPES } from '../../constants'
+import { APPLICATION_STATUSES, JOB_TYPES, SOURCES } from '../../constants'
 import { todayString } from '../../utils/format'
 import { emptyRecruiter } from './applicationFormHelpers'
 import './ApplicationForm.css'
+
+// The source is optional, so the list starts with a choice for "none" that also clears it (#240)
+const SOURCE_OPTIONS = [{ value: '', label: 'Not set' }, ...SOURCES]
 
 /**
  * The application form used by both Add Application and Edit Application.
@@ -111,6 +114,7 @@ export default function ApplicationForm({ form, onChange, errors }) {
         </div>
         <SegmentedControl label="Job type" options={JOB_TYPES} value={form.jobType} onChange={update('jobType')} />
         <TextField label="Location" placeholder="City, country" value={form.location} onChange={update('location')} />
+        <SelectField label="Source" options={SOURCE_OPTIONS} value={form.source} onChange={update('source')} />
         <TextField
           label="Job posting link"
           type="url"

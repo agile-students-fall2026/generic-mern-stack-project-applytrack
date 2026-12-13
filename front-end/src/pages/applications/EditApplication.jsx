@@ -45,6 +45,7 @@ function EditApplicationForm({ application }) {
     applyBy: application.applyBy ?? '',
     status: application.status,
     jobType: application.jobType,
+    source: application.source ?? '', // applications saved before #240 have no source
     location: application.location,
     jobPostingUrl: application.jobPostingUrl,
     notes: application.notes,

@@ -14,6 +14,7 @@ import {
 import { useApi } from '../../hooks/useApi'
 import { api } from '../../api'
 import { JOB_TYPES } from '../../constants'
+import SourceResponseRates from './SourceResponseRates'
 import './Statistics.css'
 
 /**
@@ -160,6 +161,10 @@ export default function Statistics() {
             percentage={row.responseRate}
           />
         ))}
+      </CollapsibleSection>
+
+      <CollapsibleSection title="Response Rate by Source">
+        <SourceResponseRates bySource={stats.responseRateBySource} />
       </CollapsibleSection>
 
       <CollapsibleSection title="Application Status">

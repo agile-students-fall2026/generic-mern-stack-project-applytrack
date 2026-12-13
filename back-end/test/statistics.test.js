@@ -59,6 +59,7 @@ describe('GET /api/statistics (#77)', () => {
       'avgDaysToFirstResponse',
       'conversion',
       'responseRateByJobType',
+      'responseRateBySource',
     )
   })
 
@@ -180,6 +181,7 @@ describe('GET /api/statistics (#77)', () => {
         appliedToOffer: 0,
       },
       responseRateByJobType: {},
+      responseRateBySource: {},
     })
   })
 

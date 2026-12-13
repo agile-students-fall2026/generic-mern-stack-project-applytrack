@@ -5,6 +5,7 @@
 import { Router } from 'express'
 import { Application } from '../models/index.js'
 import { JOB_TYPE_LABELS } from '../utils/labels.js'
+import { responseRateBySource } from '../utils/sourceStats.js'
 
 const router = Router()
 
@@ -107,13 +108,13 @@ function responseRateByJobType(applications) {
  * GET /api/statistics  (#77, front-end: getStatistics)
  * Counts the logged-in user's active (not archived) applications.
  * 200 -> { totalApplied, active, interviews, offers, rejections, responseRate, countByStatus,
- *          avgDaysToFirstResponse, conversion, responseRateByJobType }
+ *          avgDaysToFirstResponse, conversion, responseRateByJobType, responseRateBySource }
  */
 router.get('/', async (req, res) => {
   // Only this user's applications; archived ones are left out. Only the fields used below are loaded.
   const allApplications = await Application.find(
     { user: req.user.id, archived: false },
-    'status dateApplied statusHistory jobType',
+    'status dateApplied statusHistory jobType source',
   )
 
   // How many applications have each status, e.g. { saved: 1, applied: 5, interview: 2 }
@@ -143,6 +144,8 @@ router.get('/', async (req, res) => {
     // e.g. { applied: 10, interview: 5, offer: 2, appliedToInterview: 50, interviewToOffer: 40, appliedToOffer: 20 }
     conversion: stageConversion(applications),
     responseRateByJobType: responseRateByJobType(applications),
+    // e.g. { linkedin: { total: 4, responded: 3, responseRate: 75 } } (#240, utils/sourceStats.js)
+    responseRateBySource: responseRateBySource(applications),
   })
 })
 

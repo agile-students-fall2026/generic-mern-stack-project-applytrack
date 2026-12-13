@@ -15,7 +15,7 @@ import {
   SectionHeader,
   StatusBadge,
 } from '../../components'
-import { APPLICATION_STATUSES, getLabel, getStatus, JOB_TYPES, OFFER_DECISIONS } from '../../constants'
+import { APPLICATION_STATUSES, getLabel, getStatus, JOB_TYPES, OFFER_DECISIONS, SOURCES } from '../../constants'
 import { useApi } from '../../hooks/useApi'
 import { applicationDateText, formatDate, todayString } from '../../utils/format'
 import ActivityLog from './ActivityLog'
@@ -115,6 +115,10 @@ export default function ApplicationDetails() {
             <h2 className="application-details__company">{application.company}</h2>
             <p className="application-details__position">{application.position}</p>
             {details && <p className="application-details__meta">{details}</p>}
+            {/* Where the job was found (#240); nothing is shown when it wasn't set */}
+            {application.source && (
+              <p className="application-details__meta">Source: {getLabel(SOURCES, application.source)}</p>
+            )}
             <p className="application-details__meta">{applicationDateText(application, formatDate)}</p>
           </div>
           <StarButton
