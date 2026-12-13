@@ -42,19 +42,20 @@ function sortApplications(list, sortBy) {
   if (sortBy === 'status') sorted.sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status))
   return sorted
 }
-// Whether an application fits the selected chip: all, starred only, or one status
-function matchesChip(application, chip) {
-  if (chip === 'all') return true
-  if (chip === 'starred') return application.starred
-  return application.status === chip
+// Whether an application fits the selected chips (#63). Nothing selected shows everything.
+// Starred keeps only starred applications; picked statuses keep applications with any of them.
+function matchesChips(application, chips) {
+  if (chips.includes('starred') && !application.starred) return false
+  const statuses = chips.filter((chip) => chip !== 'starred')
+  return statuses.length === 0 || statuses.includes(application.status)
 }
 // Dashboard screen: lists all current (not archived) applications
 export default function Dashboard() {
   // Load the applications and track loading/error state
   const { data: applications, setData, loading, error, reload } = useApi(() => api.getApplications(), [])
 
-  // Which status chip is selected
-  const [statusFilter, setStatusFilter] = useState('all')
+  // Which chips are selected: any number of statuses, and Starred (empty means All)
+  const [selectedChips, setSelectedChips] = useState([])
 
   // "+" button in the header that opens Add Application
   const addButton = <IconButton icon="plus" label="Add application" variant="primary" to="/applications/new" />
@@ -94,20 +95,26 @@ export default function Dashboard() {
   const visibleApplications = sortApplications(
     applications.filter(
       (application) =>
-        matchesChip(application, statusFilter) &&
+        matchesChips(application, selectedChips) &&
         (application.company.toLowerCase().includes(query) || application.position.toLowerCase().includes(query)),
     ),
     sortBy,
   )
   // Whether a search or a status filter is active
-  const filtering = query !== '' || statusFilter !== 'all'
+  const filtering = query !== '' || selectedChips.length > 0
 
   return (
     <Page title="Applications" action={addButton}>
       {/* Search by company or position */}
       <SearchBar value={search} onChange={setSearch} placeholder="Search company or position" />
-      {/* Status filter chips */}
-      <FilterChips options={STATUS_FILTERS} value={statusFilter} onChange={setStatusFilter} label="Filter by status" />
+      {/* Status filter chips: pick one or more */}
+      <FilterChips
+        options={STATUS_FILTERS}
+        value={selectedChips}
+        onChange={setSelectedChips}
+        label="Filter by status"
+        multiple
+      />
 
       {/* How many applications are shown, plus a way to clear the filter */}
       <div className="dashboard__meta">
@@ -121,7 +128,7 @@ export default function Dashboard() {
               size="sm"
               onClick={() => {
                 setSearch('')
-                setStatusFilter('all')
+                setSelectedChips([])
               }}
             >
               Clear filter
@@ -135,13 +142,15 @@ export default function Dashboard() {
 
       {/* One card per matching application, or a message if there are none */}
       {visibleApplications.length > 0 ? (
-        visibleApplications.map((application) => (
-          <ApplicationCard
-            key={application.id}
-            application={application}
-            action={<StarButton application={application} onChange={updateApplication} />}
-          />
-        ))
+        <div className="card-list">
+          {visibleApplications.map((application) => (
+            <ApplicationCard
+              key={application.id}
+              application={application}
+              action={<StarButton application={application} onChange={updateApplication} />}
+            />
+          ))}
+        </div>
       ) : (
         <EmptyState title="No applications match" message="Try a different search or status." />
       )}
