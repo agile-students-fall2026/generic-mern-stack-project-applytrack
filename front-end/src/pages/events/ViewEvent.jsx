@@ -15,6 +15,7 @@ import {
 } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import { formatEventType, formatTime, parseDate } from '../../utils/format'
+import AddToCalendarButton from './AddToCalendarButton'
 import './ViewEvent.css'
 
 // Load the event and its related application
@@ -138,6 +139,9 @@ export default function ViewEvent() {
 
               <p className="event-details__date-subtitle">{dateSubtitle}</p>
             </div>
+
+            {/* Download as an .ics file for the user's own calendar (only once it has a date) */}
+            {event.date && <AddToCalendarButton eventId={event.id} className="event-details__calendar" />}
           </div>
 
           {/* Notes inside the main card */}

@@ -11,8 +11,17 @@ import {
   TextField,
 } from '../../components'
 import { EVENT_TYPES, REMINDER_OPTIONS, ROUND_TYPES } from '../../constants'
+import AddToCalendarButton from './AddToCalendarButton'
 
-export default function EventForm({ form, onChange, errors = {}, applications = [], currentApplication = null }) {
+// calendarEventId: the saved event's id, to show "Add to calendar" in the Reminder section (Edit Event only)
+export default function EventForm({
+  form,
+  onChange,
+  errors = {},
+  applications = [],
+  currentApplication = null,
+  calendarEventId = null,
+}) {
   function update(field, value) {
     onChange({
       ...form,
@@ -178,6 +187,9 @@ export default function EventForm({ form, onChange, errors = {}, applications = 
           onChange={(value) => update('reminderBefore', value)}
           disabled={!form.reminderEnabled}
         />
+
+        {/* Also get reminded by the user's own calendar app */}
+        {calendarEventId && <AddToCalendarButton eventId={calendarEventId} fullWidth />}
       </FormSection>
     </div>
   )

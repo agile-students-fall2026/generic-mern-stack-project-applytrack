@@ -136,6 +136,33 @@ async function exportApplications({ format = 'csv', includeArchived = false } = 
   }
 }
 
+/* ===================== Add to calendar (Ryan) ===================== */
+
+/**
+ * Downloads an event as an .ics calendar file (GET /api/events/:id/calendar.ics).
+ * Returns { fileName, mimeType, content }, like exportApplications above. It can't use request(), because the
+ * server answers with a file, not JSON.
+ */
+async function downloadEventCalendar(id) {
+  let response
+  try {
+    response = await fetch(`/api/events/${id}/calendar.ics`, { headers: { Authorization: `Bearer ${getToken()}` } })
+  } catch {
+    throw new Error("Couldn't reach the server. Check that the back-end is running.")
+  }
+
+  if (!response.ok) {
+    if (response.status === 401) saveToken(null) // same as request(): a refused token is forgotten
+    const data = await response.json().catch(() => null)
+    throw new Error(data?.error ?? `Download failed (${response.status})`)
+  }
+
+  // The server names the file in a header like: attachment; filename=applytrack-event-2.ics
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  const fileName = disposition.split('filename=')[1]?.replaceAll('"', '') || 'applytrack-event.ics'
+  return { fileName, mimeType: response.headers.get('Content-Type'), content: await response.blob() }
+}
+
 /* ===================== Applications: list, details, archive, offer (Estifanos: #63, #39, #67, #18, #16) ===================== */
 
 /** Current applications; with includeArchived, the archived ones too (same as the mock version). */
@@ -276,4 +303,5 @@ export const httpApi = {
   createEvent: (event) => request('POST', '/events', event),
   updateEvent: (id, changes) => request('PATCH', `/events/${id}`, changes),
   deleteEvent: (id) => request('DELETE', `/events/${id}`),
+  downloadEventCalendar,
 }

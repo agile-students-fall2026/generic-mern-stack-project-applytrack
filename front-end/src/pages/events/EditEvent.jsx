@@ -173,6 +173,7 @@ function EditEventForm({ event, currentApplication, applications }) {
           errors={shownErrors}
           applications={applicationOptions}
           currentApplication={currentApplication}
+          calendarEventId={event.date ? event.id : null}
         />
 
         {saveError && (
