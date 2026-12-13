@@ -320,6 +320,8 @@ router.put(
 )
 
 /* ===================== Interview rounds (Bertin #15) ===================== */
+// ARCHIVED: interview rounds are now interview events (routes/events.js, with roundType and interviewer).
+// These routes are kept for older data, but the front end no longer calls them.
 // Rounds are a list inside the application (application.interviewRounds), not their own collection.
 
 // The round types the Interview Round screen offers

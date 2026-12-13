@@ -101,6 +101,8 @@
   color: var(--color-text-muted);
 }
 
+/* ARCHIVED: the two round styles below are unused now that interview rounds are shown as event cards */
+
 /* Interview round name */
 .application-details__round-title {
   margin: 0 0 var(--space-1);

@@ -102,6 +102,7 @@ export default function App() {
               <Route path="/applications/:id" element={<ApplicationDetails />} />
               <Route path="/applications/:id/edit" element={<EditApplication />} />
               <Route path="/applications/:id/offer" element={<OfferDetails />} />
+              {/* ARCHIVED: interview rounds are now interview events; nothing links to these two routes */}
               <Route path="/applications/:id/rounds/new" element={<InterviewRound />} />
               <Route path="/applications/:id/rounds/:roundId" element={<InterviewRound />} />
               <Route path="/archive" element={<Archive />} />

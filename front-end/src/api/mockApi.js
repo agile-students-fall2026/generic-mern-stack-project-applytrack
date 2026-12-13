@@ -46,6 +46,7 @@ function findEvent(data, id) {
   return event
 }
 
+// ARCHIVED: only for older interview events linked to an application.interviewRounds entry
 function findInterviewRoundForEvent(data, event) {
   if (event.type !== 'interview' || !event.applicationId) return null
 

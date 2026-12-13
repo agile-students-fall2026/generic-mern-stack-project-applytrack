@@ -17,6 +17,8 @@
     "date": "2026-11-03",
     "time": "10:00",
     "notes": "Three back-to-back rounds.",
+    "roundType": "final",
+    "interviewer": "Daniel Ortiz",
     "reminder": { "enabled": true, "before": "2-hours" }
   },
   {
@@ -37,6 +39,8 @@
     "date": "2026-10-29",
     "time": "14:30",
     "notes": "",
+    "roundType": "phone",
+    "interviewer": "Maria Lopez",
     "reminder": { "enabled": false, "before": "1-hour" }
   },
   {
@@ -57,6 +61,8 @@
     "date": "2026-11-12",
     "time": "11:00",
     "notes": "",
+    "roundType": "technical",
+    "interviewer": "Chris Wong",
     "reminder": { "enabled": true, "before": "1-day" }
   }
 ]

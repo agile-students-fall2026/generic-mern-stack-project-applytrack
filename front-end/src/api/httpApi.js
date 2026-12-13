@@ -244,6 +244,7 @@ export const httpApi = {
   deleteApplication: (id) => request('DELETE', `/applications/${id}`),
 
   // interview rounds (Bertin: #15)
+  // ARCHIVED: only used by the archived InterviewRound page; interviews are now events (createEvent, updateEvent)
   addInterviewRound: (applicationId, round) => request('POST', `/applications/${applicationId}/rounds`, round),
   updateInterviewRound: (applicationId, roundId, changes) =>
     request('PATCH', `/applications/${applicationId}/rounds/${roundId}`, changes),

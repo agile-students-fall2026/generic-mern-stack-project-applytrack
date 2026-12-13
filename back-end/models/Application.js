@@ -22,6 +22,8 @@ const statusChangeSchema = new mongoose.Schema(
   { _id: false },
 )
 
+// ARCHIVED: interview rounds are now interview events (Event.roundType and Event.interviewer in models/Event.js).
+// Kept so older applications still load; nothing in the app adds new rounds here.
 const interviewRoundSchema = new mongoose.Schema(
   {
     _id: idField('round'),
@@ -83,7 +85,7 @@ const applicationSchema = new mongoose.Schema(
     archived: { type: Boolean, default: false },
     starred: { type: Boolean, default: false }, // starred favorites
     statusHistory: { type: [statusChangeSchema], default: [] },
-    interviewRounds: { type: [interviewRoundSchema], default: [] },
+    interviewRounds: { type: [interviewRoundSchema], default: [] }, // ARCHIVED: use interview events instead
     activity: { type: [activityNoteSchema], default: [] }, // dated notes log
     offer: { type: offerSchema, default: null },
   },

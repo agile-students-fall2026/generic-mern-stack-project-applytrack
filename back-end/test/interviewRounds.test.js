@@ -1,6 +1,9 @@
 /*
  * Tests for the interview round routes in routes/applications.js.
  * Owner: Bertin (#15)
+ *
+ * ARCHIVED: these routes are kept for older data; interview rounds are now interview events
+ * (see test/events.test.js for roundType and interviewer).
  */
 import { expect, use } from 'chai'
 import chaiHttp, { request } from 'chai-http'

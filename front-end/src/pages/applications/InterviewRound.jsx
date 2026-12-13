@@ -1,3 +1,8 @@
+/*
+ * ARCHIVED: interview rounds are now interview events. Add and edit them with the event pages
+ * (pages/events: AddEvent, EditEvent, EventForm), which show the round type and interviewer for interviews.
+ * Nothing links here any more; the page is kept in case it's needed again.
+ */
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api'

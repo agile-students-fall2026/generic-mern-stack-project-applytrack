@@ -79,6 +79,9 @@ async function findEvent(req) {
 }
 
 /**
+ * ARCHIVED: only for older interview events linked to an application.interviewRounds entry.
+ * New interviews keep their details on the event itself (roundType, interviewer).
+ *
  * The interview round an interview event belongs to, as { application, round }, or null.
  * Matches by roundId, or by the same name and date for events made without a roundId
  * (same as findInterviewRoundForEvent in the front-end mockApi.js).
