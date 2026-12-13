@@ -175,6 +175,35 @@ async function uploadResume(file) {
   return data
 }
 
+/* ===================== CSV import (Bertin) ===================== */
+
+/**
+ * Uploads a CSV file of applications to import.
+ * Returns { imported, skipped }, e.g. { imported: 12, skipped: [{ row: 5, reason: 'Company is required' }] }.
+ * It can't use request() above, because it sends a file (form data), not JSON.
+ */
+async function importApplications(file) {
+  const formData = new FormData()
+  formData.append('file', file) // the server reads the field named "file"
+  let response
+  try {
+    response = await fetch('/api/import', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${getToken()}` }, // no Content-Type: the browser sets it for form data
+      body: formData,
+    })
+  } catch {
+    throw new Error("Couldn't reach the server. Check that the back-end is running.")
+  }
+
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    if (response.status === 401) saveToken(null) // same as request(): a refused token is forgotten
+    throw new Error(data?.error ?? `Import failed (${response.status})`)
+  }
+  return data
+}
+
 export const httpApi = {
   // is the server running? (a working example; no page uses it)
   checkHealth: () => request('GET', '/health'),
@@ -228,6 +257,9 @@ export const httpApi = {
   deleteActivityNote: (applicationId, noteId) => request('DELETE', `/applications/${applicationId}/activity/${noteId}`),
   // resume upload
   uploadResume,
+
+  // CSV import
+  importApplications,
 
   // notification settings (#75)
   getNotificationSettings: () => request('GET', '/users/me/notification-settings'),
