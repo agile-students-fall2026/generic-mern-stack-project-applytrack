@@ -19,7 +19,7 @@ export default function AddEvent() {
 
   if (loading && !applications) {
     return (
-      <Page title="Add Follow-up Event" back>
+      <Page title="Add Event" back>
         <LoadingState />
       </Page>
     )
@@ -27,7 +27,7 @@ export default function AddEvent() {
 
   if (error) {
     return (
-      <Page title="Add Follow-up Event" back>
+      <Page title="Add Event" back>
         <ErrorState message={error.message} onRetry={reload} />
       </Page>
     )
@@ -120,7 +120,7 @@ function AddEventForm({ applications, initialApplicationId, initialType }) {
 
   return (
     <Page
-      title="Add Follow-up Event"
+      title="Add Event"
       back
       footer={
         <Button fullWidth loading={saving} onClick={handleSave}>
