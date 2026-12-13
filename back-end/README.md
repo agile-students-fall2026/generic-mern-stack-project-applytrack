@@ -132,7 +132,7 @@ router.get('/:id', async (req, res) => {
 | `.length` of a filtered list | `Application.countDocuments({ user: req.user.id })` |
 | sort the array | `Application.find(...).sort({ dateApplied: -1 })` |
 
-Filter on fields inside lists or objects with a dot: `Event.find({ user: req.user.id, 'reminder.enabled': true })`. Interview rounds are inside the application: `application.interviewRounds.push(round)`, `application.interviewRounds.id('round-1')`, then `await application.save()`.
+Filter on fields inside lists or objects with a dot: `Event.find({ user: req.user.id, 'reminder.enabled': true })`. Activity notes are inside the application: `application.activity.push(note)`, `application.activity.id('note-1')`, then `await application.save()`.
 
 **2. Check the data with express-validator** before saving it (a course requirement). Put `validate(...)` from `middleware/validate.js` before the handler, with one rule per field the route accepts:
 
