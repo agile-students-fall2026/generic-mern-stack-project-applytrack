@@ -128,7 +128,7 @@ router.get('/:id/calendar.ics', async (req, res) => {
 router.post('/', validate(...titleAndDateRules({ required: true }), ...OPTIONAL_FIELD_RULES), async (req, res) => {
   const fields = req.body // already checked, and title and date trimmed, by the rules above
 
-  // The new event, with a default for every field that was left out (same defaults as createEvent in mockApi.js)
+  // The new event, with a default for every field that was left out
   const event = await Event.create({
     user: req.user.id,
     applicationId: fields.applicationId || null,

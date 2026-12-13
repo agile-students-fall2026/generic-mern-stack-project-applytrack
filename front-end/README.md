@@ -6,7 +6,7 @@ React + Vite app for ApplyTrack.
 
 ```
 src/
-  api/          where pages get all data: httpApi.js calls the Express back-end, mockApi.js is the Sprint 1 mock
+  api/          where pages get all data: httpApi.js calls the Express back-end
   components/   shared UI components (buttons, inputs, dialogs, cards...)
   constants/    shared lists: statuses, job types, event types, sort options...
   context/      theme and login state
@@ -15,6 +15,5 @@ src/
   styles/       theme.css (colors, fonts, spacing for light and dark) and base.css
   utils/        date and time formatting
 public/
-  mock-data/    JSON mock data
   icons/, favicon.*, apple-touch-icon.png, manifest.webmanifest   app icons
 ```

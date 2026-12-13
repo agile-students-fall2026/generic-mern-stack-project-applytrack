@@ -1,9 +1,7 @@
 /*
  * The real back-end: each function here calls our Express server.
  *
- * Every function has the same name, arguments and return value as the one in mockApi.js, so pages
- * don't change. When your back-end route works, add its function here and the app starts using it
- * instead of the mock version (see index.js). For example:
+ * Pages use these through `api` (see index.js). To add one, call the route with request(), e.g.:
  *
  *   getStatistics: () => request('GET', '/statistics'),
  *   getApplication: (id) => request('GET', `/applications/${id}`),
@@ -134,7 +132,7 @@ async function deleteAccount() {
 
 /**
  * Downloads the export file from the server.
- * Returns { fileName, mimeType, content, count }, the same as the mock version, so Export Data doesn't change.
+ * Returns { fileName, mimeType, content, count }: the file's name and type, the file itself, and how many applications it has.
  * It can't use request() above, because the server answers with a file, not JSON.
  */
 async function exportApplications({ format = 'csv', includeArchived = false } = {}) {
@@ -192,7 +190,7 @@ async function downloadEventCalendar(id) {
 
 /* ===================== Applications: list, details, archive, offer (Estifanos: #63, #39, #67, #18, #16) ===================== */
 
-/** Current applications; with includeArchived, the archived ones too (same as the mock version). */
+/** Current applications; with includeArchived, the archived ones too. */
 async function getApplications({ includeArchived = false } = {}) {
   const current = await request('GET', '/applications')
   if (!includeArchived) return current
