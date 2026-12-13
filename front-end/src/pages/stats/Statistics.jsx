@@ -93,7 +93,9 @@ export default function Statistics() {
   const stats = data ?? {}
 
   const totalApplications = stats.totalApplied ?? 0
-  const pending = stats.active ?? 0
+  // "active" also counts interviews, which have their own number, so Pending leaves them out (otherwise
+  // the Application Status and Outcomes bars count those applications twice)
+  const pending = Math.max(0, (stats.active ?? 0) - (stats.interviews ?? 0))
   const interviews = stats.interviews ?? 0
   const offers = stats.offers ?? 0
   const rejected = stats.rejections ?? 0
