@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../api'
 import { Button, ErrorState, LoadingState, Page, SuccessDialog } from '../../components'
+import { EVENT_TYPES } from '../../constants'
 import { useApi } from '../../hooks/useApi'
 import { hasNoErrors, validateRequired } from '../../utils/validation'
 import EventForm from './EventForm'
@@ -37,15 +38,25 @@ export default function AddEvent() {
     ? requestedApplicationId
     : ''
 
-  return <AddEventForm applications={applications || []} initialApplicationId={initialApplicationId} />
+  // ?type=interview starts the form as an interview (from "+ Add round" on Application Details)
+  const requestedType = searchParams.get('type')
+  const initialType = EVENT_TYPES.some((option) => option.value === requestedType) ? requestedType : 'follow-up'
+
+  return (
+    <AddEventForm
+      applications={applications || []}
+      initialApplicationId={initialApplicationId}
+      initialType={initialType}
+    />
+  )
 }
 
-function AddEventForm({ applications, initialApplicationId }) {
+function AddEventForm({ applications, initialApplicationId, initialType }) {
   const navigate = useNavigate()
   const [form, setForm] = useState({
     applicationId: String(initialApplicationId),
     title: '',
-    type: 'follow-up',
+    type: initialType,
     date: '',
     time: '',
     reminderEnabled: false,
