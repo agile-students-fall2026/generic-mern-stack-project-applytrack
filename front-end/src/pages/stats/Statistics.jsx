@@ -1,6 +1,7 @@
 import { Page, LoadingState, ErrorState, StatCard, StatCardBar, CompoundBar, StatusBarChart } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import { api } from '../../api'
+import { JOB_TYPES } from '../../constants'
 import './Statistics.css'
 
 /**
@@ -23,6 +24,23 @@ function formatNumber(value) {
 
 function formatPercent(value) {
   return `${Number(value ?? 0).toFixed(1)}%`
+}
+
+/** e.g. "18 days", "1 day", or "—" when nothing has had a response yet (the back-end sends null) */
+function formatDays(value) {
+  if (value === null || value === undefined) return '—'
+  return `${value} ${value === 1 ? 'day' : 'days'}`
+}
+
+/**
+ * One row per job type, so the section shows 0% bars instead of nothing when there's no data yet.
+ * The back-end leaves out job types with no applications, and adds "other" for blank or unknown ones.
+ */
+function jobTypeRows(byJobType) {
+  const empty = { total: 0, responded: 0, responseRate: 0 }
+  const rows = JOB_TYPES.map((type) => ({ value: type.value, label: type.label, ...(byJobType[type.value] ?? empty) }))
+  if (byJobType.other) rows.push({ value: 'other', label: 'Other', ...byJobType.other })
+  return rows
 }
 
 export default function Statistics() {
@@ -53,6 +71,8 @@ export default function Statistics() {
   const rejected = stats.rejections ?? 0
   // Calculated by the back-end (GET /api/statistics)
   const responseRate = stats.responseRate ?? 0
+  const conversion = stats.conversion ?? {}
+  const byJobType = stats.responseRateByJobType ?? {}
 
   return (
     <Page title="Statistics">
@@ -63,6 +83,38 @@ export default function Statistics() {
         <StatCard label="Offers" value={formatNumber(offers)} />
       </div>
       <StatCardBar label="Response Rate" value={formatPercent(responseRate)} percentage={responseRate} />
+      <StatCard label="Avg. Time to First Response" value={formatDays(stats.avgDaysToFirstResponse)} />
+
+      <h3>Conversion</h3>
+      <div className="statistics__group">
+        <StatCardBar
+          label={`Applied to Interview (${conversion.interview ?? 0} of ${conversion.applied ?? 0})`}
+          value={formatPercent(conversion.appliedToInterview)}
+          percentage={conversion.appliedToInterview}
+        />
+        <StatCardBar
+          label={`Interview to Offer (${conversion.offer ?? 0} of ${conversion.interview ?? 0} interviewed)`}
+          value={formatPercent(conversion.interviewToOffer)}
+          percentage={conversion.interviewToOffer}
+        />
+        <StatCardBar
+          label={`Applied to Offer (${conversion.offer ?? 0} of ${conversion.applied ?? 0})`}
+          value={formatPercent(conversion.appliedToOffer)}
+          percentage={conversion.appliedToOffer}
+        />
+      </div>
+
+      <h3>Response Rate by Job Type</h3>
+      <div className="statistics__group">
+        {jobTypeRows(byJobType).map((row) => (
+          <StatCardBar
+            key={row.value}
+            label={`${row.label} (${row.responded} of ${row.total})`}
+            value={formatPercent(row.responseRate)}
+            percentage={row.responseRate}
+          />
+        ))}
+      </div>
 
       <h3>Application Status</h3>
       <StatusBarChart

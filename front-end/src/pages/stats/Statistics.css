@@ -1,0 +1,6 @@
+/* A group of related bars (stage conversion, job types), closer together than the page's sections */
+.statistics__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
