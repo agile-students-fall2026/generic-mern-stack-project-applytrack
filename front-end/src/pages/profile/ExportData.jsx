@@ -7,7 +7,8 @@ import { downloadFile } from '../../utils/files'
 import './ExportData.css'
 
 /**
- * Export Data screen: download all applications as a CSV or PDF file.
+ * Import & Export screen: download all applications as a CSV or PDF file,
+ * or add applications from a CSV file (same columns as the CSV export).
  * Issue: #78 · Wireframe: ux-design/prototype/export-data.png · Pop-up: export-complete.png
  */
 export default function ExportData() {
@@ -35,7 +36,7 @@ export default function ExportData() {
       setExporting(false)
     }
   }
-    // A new file replaces the last result, so the summary always matches the chosen file
+  // A new file replaces the last result, so the summary always matches the chosen file
   function chooseImportFile(file) {
     setImportFile(file)
     setImportResult(null)
@@ -58,7 +59,7 @@ export default function ExportData() {
   const formatLabel = getLabel(EXPORT_FORMATS, format)
 
   return (
-    <Page title="Export Data" back="/profile">
+    <Page title="Import & Export" back="/profile">
       <Card className="export__intro">
         <span className="export__icon">
           <Icon name="download" size={22} />
@@ -91,7 +92,7 @@ export default function ExportData() {
         Export as {formatLabel}
       </Button>
 
-            {/* Import: add applications from a CSV file, e.g. one kept in a spreadsheet */}
+      {/* Import: add applications from a CSV file, e.g. one kept in a spreadsheet */}
       <section className="stack-sm">
         <h2 className="section-label">Import from CSV</h2>
         <Card className="import">
@@ -162,7 +163,7 @@ export default function ExportData() {
           )}
         </Card>
       )}
-      
+
       <SuccessDialog
         open={Boolean(result)}
         title="Export complete!"

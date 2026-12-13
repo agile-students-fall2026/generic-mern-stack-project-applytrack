@@ -257,7 +257,7 @@ export const httpApi = {
   deleteActivityNote: (applicationId, noteId) => request('DELETE', `/applications/${applicationId}/activity/${noteId}`),
   // resume upload
   uploadResume,
-  
+
   // CSV import
   importApplications,
 

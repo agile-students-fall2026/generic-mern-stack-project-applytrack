@@ -49,7 +49,7 @@ export default function Profile() {
             <Card padding="none">
               <ListRow icon="pencil" title="Edit account" to="/profile/edit" />
               <ListRow icon="bell" title="Notification settings" to="/profile/notifications" />
-              <ListRow icon="download" title="Export data" to="/profile/export" />
+              <ListRow icon="download" title="Import & export data" to="/profile/export" />
             </Card>
           </section>
 
