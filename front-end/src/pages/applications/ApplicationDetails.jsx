@@ -44,6 +44,7 @@ export default function ApplicationDetails() {
   // Whether the archive pop-up is open, and whether it's saving
   const [archiveOpen, setArchiveOpen] = useState(false)
   const [archiving, setArchiving] = useState(false)
+  const [archiveError, setArchiveError] = useState('')
   // "Edit" link in the top right of the header
   const editButton = (
     <Button variant="ghost" size="sm" to={`/applications/${id}/edit`}>
@@ -96,11 +97,15 @@ export default function ApplicationDetails() {
   // Archive or unarchive the application, then go back to the dashboard
   async function toggleArchive() {
     setArchiving(true)
+    setArchiveError('')
     try {
       if (application.archived) await api.unarchiveApplication(id)
       else await api.archiveApplication(id)
       navigate('/applications')
-    } finally {
+    } catch (err) {
+      // Stay on the page and say why, instead of the pop-up just closing
+      setArchiveError(err.message)
+      setArchiveOpen(false)
       setArchiving(false)
     }
   }
@@ -295,6 +300,11 @@ export default function ApplicationDetails() {
       <Button variant="secondary" fullWidth onClick={() => setArchiveOpen(true)}>
         {application.archived ? 'Unarchive application' : 'Archive application'}
       </Button>
+      {archiveError && (
+        <p className="application-details__error" role="alert">
+          {archiveError}
+        </p>
+      )}
 
       {/* Delete application button */}
       <DeleteApplicationButton applicationId={id} />

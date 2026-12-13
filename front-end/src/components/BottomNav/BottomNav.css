@@ -39,3 +39,10 @@
 .tab-layout {
   padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
 }
+
+/* Small phones (e.g. 320px wide): smaller labels so "Dashboard" and "Upcoming" don't run into each other */
+@media (max-width: 359px) {
+  .bottom-nav__item {
+    font-size: 0.625rem;
+  }
+}

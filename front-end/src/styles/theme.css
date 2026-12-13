@@ -48,7 +48,7 @@
   --border-width: 1px;
 
   /* ---------- Layout ---------- */
-  --app-max-width: 480px; /* the app is mobile-first; on wider screens it stays phone-width */
+  --app-max-width: 480px; /* the app is mobile-first: phone-width, wider on tablets and laptops (below) */
   --top-bar-height: 56px;
   --bottom-nav-height: 64px;
   --tap-target: 44px; /* minimum height for anything tappable */
@@ -111,4 +111,17 @@
   --color-danger: #f97066;
 
   color-scheme: dark;
+}
+
+/* Tablets and laptops: a wider column instead of a phone-width strip (on laptops, lists use two columns: .card-list) */
+@media (min-width: 768px) {
+  :root {
+    --app-max-width: 720px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --app-max-width: 960px;
+  }
 }

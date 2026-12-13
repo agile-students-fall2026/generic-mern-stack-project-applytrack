@@ -73,17 +73,19 @@ export default function Archive() {
 
       {/* One card per archived application, or a message if there are none */}
       {visibleApplications.length > 0 ? (
-        visibleApplications.map((application) => (
-          <ApplicationCard
-            key={application.id}
-            application={application}
-            trailing={
-              <Button variant="secondary" size="sm" onClick={() => setUnarchiving(application)}>
-                Unarchive
-              </Button>
-            }
-          />
-        ))
+        <div className="card-list">
+          {visibleApplications.map((application) => (
+            <ApplicationCard
+              key={application.id}
+              application={application}
+              trailing={
+                <Button variant="secondary" size="sm" onClick={() => setUnarchiving(application)}>
+                  Unarchive
+                </Button>
+              }
+            />
+          ))}
+        </div>
       ) : (
         <EmptyState title="Nothing archived" message="Archived applications from past seasons will show up here." />
       )}

@@ -116,7 +116,11 @@ export default function Home() {
       <section className="home__section">
         <SectionHeader title="Recent applications" actionLabel="View all" actionTo="/applications" />
         {recent.length > 0 ? (
-          recent.map((application) => <ApplicationCard key={application.id} application={application} />)
+          <div className="card-list">
+            {recent.map((application) => (
+              <ApplicationCard key={application.id} application={application} />
+            ))}
+          </div>
         ) : (
           <Card>
             <EmptyState
