@@ -1,0 +1,12 @@
+# Files left out of the front-end image
+
+# Installed and built inside the image instead
+node_modules
+dist
+dist-ssr
+
+# Local settings and secrets
+.env
+.env.*
+*.local
+npm-debug.log*
