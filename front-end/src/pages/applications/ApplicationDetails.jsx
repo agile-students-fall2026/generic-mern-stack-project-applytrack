@@ -18,6 +18,7 @@ import {
 import { APPLICATION_STATUSES, getLabel, getStatus, JOB_TYPES, OFFER_DECISIONS } from '../../constants'
 import { useApi } from '../../hooks/useApi'
 import { applicationDateText, formatDate, todayString } from '../../utils/format'
+import ActivityLog from './ActivityLog'
 import DeleteApplicationButton from './DeleteApplicationButton'
 import { StarButton } from './StarButton'
 import './ApplicationDetails.css'
@@ -201,6 +202,14 @@ export default function ApplicationDetails() {
           </Card>
         )}
       </section>
+      {/* Dated notes log: add, edit and delete notes like "Emailed the recruiter" */}
+      <ActivityLog
+        applicationId={id}
+        notes={application.activity ?? []}
+        onChange={(activity) =>
+          setData((current) => ({ ...current, application: { ...current.application, activity } }))
+        }
+      />
 
       {/* Offer summary, or a link to add the offer */}
       <section className="application-details__section">
