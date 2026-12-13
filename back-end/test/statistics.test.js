@@ -15,6 +15,19 @@ function makeApplication(status, archived = false, user = DEMO_USER_ID) {
   return { user, company: 'Test Co', position: 'Intern', status, archived }
 }
 
+/**
+ * An application that was applied to on dateApplied, then had these status changes.
+ * e.g. makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-11']])
+ */
+function makeApplicationWithHistory(dateApplied, changes, fields = {}) {
+  const statusHistory = [
+    { status: 'applied', date: dateApplied },
+    ...changes.map(([status, date]) => ({ status, date })),
+  ]
+  const status = statusHistory.at(-1).status
+  return { ...makeApplication(status), dateApplied, statusHistory, ...fields }
+}
+
 /** Replace the demo user's applications in the database with these. */
 async function setApplications(applications) {
   await Application.deleteMany({ user: DEMO_USER_ID })
@@ -43,6 +56,7 @@ describe('GET /api/statistics (#77)', () => {
       'rejections',
       'responseRate',
       'countByStatus',
+      'avgDaysToFirstResponse',
     )
   })
 
@@ -154,6 +168,7 @@ describe('GET /api/statistics (#77)', () => {
       rejections: 0,
       responseRate: 0,
       countByStatus: {},
+      avgDaysToFirstResponse: null,
     })
   })
 
@@ -167,5 +182,89 @@ describe('GET /api/statistics (#77)', () => {
     expect(after.body.countByStatus[application.status] ?? 0).to.equal(
       before.body.countByStatus[application.status] - 1,
     )
+  })
+
+  describe('avgDaysToFirstResponse', () => {
+    it('works out the starting data', async () => {
+      const res = await getStatistics()
+      expect(res.body.avgDaysToFirstResponse).to.equal(18) // 8 responses, 144 days in total
+    })
+
+    it('counts the days from applying to the first change after "applied"', async () => {
+      await setApplications([
+        makeApplicationWithHistory('2026-09-01', [['online-assessment', '2026-09-05']]), // 4 days
+        makeApplicationWithHistory('2026-09-01', [
+          ['rejected', '2026-09-11'], // 10 days; later changes are ignored
+          ['interview', '2026-10-30'],
+        ]),
+      ])
+      const res = await getStatistics()
+      expect(res.body.avgDaysToFirstResponse).to.equal(7)
+    })
+
+    it('counts a response on the day of applying as 0 days', async () => {
+      await setApplications([makeApplicationWithHistory('2026-09-01', [['rejected', '2026-09-01']])])
+      const res = await getStatistics()
+      expect(res.body.avgDaysToFirstResponse).to.equal(0)
+    })
+
+    it('rounds to one decimal', async () => {
+      await setApplications([
+        makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-02']]), // 1 day
+        makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-02']]), // 1 day
+        makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-03']]), // 2 days
+      ])
+      const res = await getStatistics()
+      expect(res.body.avgDaysToFirstResponse).to.equal(1.3) // 4 / 3 = 1.33...
+    })
+
+    it('counts whole days across a daylight-saving change', async () => {
+      await setApplications([makeApplicationWithHistory('2026-10-31', [['interview', '2026-11-02']])])
+      const res = await getStatistics()
+      expect(res.body.avgDaysToFirstResponse).to.equal(2)
+    })
+
+    it('is null when nothing has had a response yet', async () => {
+      await setApplications([makeApplicationWithHistory('2026-09-01', []), makeApplication('applied')])
+      const res = await getStatistics()
+      expect(res.body.avgDaysToFirstResponse).to.equal(null)
+    })
+
+    it('skips applications with no status history', async () => {
+      await setApplications([
+        makeApplication('interview'), // moved on, but there's no history to say when
+        makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-07']]), // 6 days
+      ])
+      const res = await getStatistics()
+      expect(res.body.avgDaysToFirstResponse).to.equal(6)
+    })
+
+    it('skips applications with no or a broken date applied', async () => {
+      await setApplications([
+        makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-07']], { dateApplied: '' }),
+        makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-07']], { dateApplied: 'not a date' }),
+        makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-03']]), // 2 days
+      ])
+      const res = await getStatistics()
+      expect(res.body.avgDaysToFirstResponse).to.equal(2)
+    })
+
+    it('skips responses dated before the date applied', async () => {
+      await setApplications([
+        makeApplicationWithHistory('2026-09-10', [['interview', '2026-09-01']]),
+        makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-04']]), // 3 days
+      ])
+      const res = await getStatistics()
+      expect(res.body.avgDaysToFirstResponse).to.equal(3)
+    })
+
+    it('leaves out archived applications', async () => {
+      await setApplications([
+        makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-30']], { archived: true }),
+        makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-05']]), // 4 days
+      ])
+      const res = await getStatistics()
+      expect(res.body.avgDaysToFirstResponse).to.equal(4)
+    })
   })
 })
