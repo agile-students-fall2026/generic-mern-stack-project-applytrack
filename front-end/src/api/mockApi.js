@@ -46,21 +46,6 @@ function findEvent(data, id) {
   return event
 }
 
-// ARCHIVED: only for older interview events linked to an application.interviewRounds entry
-function findInterviewRoundForEvent(data, event) {
-  if (event.type !== 'interview' || !event.applicationId) return null
-
-  const application = data.applications.find((item) => item.id === event.applicationId)
-  if (!application) return null
-
-  const round =
-    application.interviewRounds.find((item) => event.roundId && item.id === event.roundId) ||
-    application.interviewRounds.find((item) => item.name === event.title && item.date === event.date) ||
-    null
-
-  return round ? { application, round } : null
-}
-
 /* ===================== Saved accounts and session ===================== */
 
 const ACCOUNTS_KEY = 'applytrack-mock-accounts'
@@ -272,15 +257,7 @@ async function updateEvent(id, changes) {
 
 async function deleteEvent(id) {
   const data = await getStore()
-  const event = findEvent(data, id)
-  const linkedRound = findInterviewRoundForEvent(data, event)
-
-  if (linkedRound) {
-    linkedRound.application.interviewRounds = linkedRound.application.interviewRounds.filter(
-      (round) => round.id !== linkedRound.round.id,
-    )
-  }
-
+  findEvent(data, id) // throws if it doesn't exist
   data.events = data.events.filter((event) => event.id !== id)
   return { ok: true }
 }

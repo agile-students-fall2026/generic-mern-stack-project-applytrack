@@ -12,7 +12,7 @@ import './SectionHeader.css'
  *
  * @example
  * <SectionHeader title="Next up" actionLabel="See all" actionTo="/upcoming" />
- * <SectionHeader title="Interview rounds" actionLabel="+ Add round" actionTo={`/applications/${id}/rounds/new`} />
+ * <SectionHeader title="Interview rounds" actionLabel="+ Add round" actionTo={`/events/new?applicationId=${id}&type=interview`} />
  */
 export function SectionHeader({ title, actionLabel, actionTo, onAction }) {
   return (
