@@ -12,11 +12,24 @@ import { validate } from '../middleware/validate.js'
 
 const router = Router()
 
-const EDITABLE_FIELDS = ['applicationId', 'roundId', 'type', 'title', 'date', 'time', 'notes', 'reminder']
+const EDITABLE_FIELDS = [
+  'applicationId',
+  'roundId',
+  'type',
+  'title',
+  'date',
+  'time',
+  'notes',
+  'roundType',
+  'interviewer',
+  'reminder',
+]
 
 // The choices the Add and Edit Event forms offer (EVENT_TYPES and REMINDER_OPTIONS in front-end/src/constants)
 const EVENT_TYPES = ['deadline', 'interview', 'follow-up', 'other']
 const REMINDER_OPTIONS = ['1-hour', '2-hours', '1-day', '2-days', '1-week']
+// The round types an interview event can have (same as the Interview Round screen)
+const ROUND_TYPES = ['phone', 'technical', 'behavioral', 'final', 'other']
 
 // Title and date. In POST they're required; in PATCH they can be left out, but not changed to empty.
 function titleAndDateRules({ required }) {
@@ -42,6 +55,9 @@ const OPTIONAL_FIELD_RULES = [
     .optional({ values: 'falsy' })
     .matches(/^([01]\d|2[0-3]):[0-5]\d$/), // "HH:mm"
   body('notes', 'Notes must be text').optional().isString(),
+  // Interview details: round type and interviewer
+  body('roundType', 'Choose a valid round type').optional({ values: 'falsy' }).isIn(ROUND_TYPES),
+  body('interviewer', 'Interviewer must be text').optional().isString().trim(),
   // null when the event isn't linked to an application or interview round
   body(['applicationId', 'roundId'], 'Application and round ids must be text').optional({ values: 'null' }).isString(),
   // Reminder: { enabled, before }
@@ -104,7 +120,7 @@ router.get('/:id', async (req, res) => {
 
 /**
  * POST /api/events  (#74, front-end: createEvent)
- * Body: { applicationId, roundId, type, title, date, time, notes, reminder }
+ * Body: { applicationId, roundId, type, title, date, time, notes, roundType, interviewer, reminder }
  * 201 -> the new event. 400 a field fails its check (e.g. title missing, bad date or reminder time).
  */
 router.post('/', validate(...titleAndDateRules({ required: true }), ...OPTIONAL_FIELD_RULES), async (req, res) => {
@@ -120,6 +136,8 @@ router.post('/', validate(...titleAndDateRules({ required: true }), ...OPTIONAL_
     date: fields.date,
     time: fields.time || '',
     notes: fields.notes || '',
+    roundType: fields.roundType || '',
+    interviewer: fields.interviewer || '',
     reminder: fields.reminder || { enabled: false, before: '1-day' },
   })
 
@@ -128,7 +146,7 @@ router.post('/', validate(...titleAndDateRules({ required: true }), ...OPTIONAL_
 
 /**
  * PATCH /api/events/:id  (#74, front-end: updateEvent)
- * Body: any of { applicationId, type, title, date, time, notes, reminder }
+ * Body: any of { applicationId, type, title, date, time, notes, roundType, interviewer, reminder }
  * 200 -> the updated event. 404 not found. 400 a field fails its check (same checks as create).
  */
 router.patch('/:id', validate(...titleAndDateRules({ required: false }), ...OPTIONAL_FIELD_RULES), async (req, res) => {

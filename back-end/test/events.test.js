@@ -145,6 +145,12 @@ describe('PATCH /api/events/:id (#74)', () => {
     expect(res.body.roundId).to.equal('round-1')
   })
 
+  // An interview event can change its round type and interviewer
+  it('updates the round type and interviewer', async () => {
+    const res = await updateEvent('event-2', { roundType: 'final', interviewer: ' Ana Ruiz ' })
+    expect(res.body).to.include({ roundType: 'final', interviewer: 'Ana Ruiz' })
+  })
+
   // Spaces typed by accident before or after the title shouldn't be saved
   it('removes extra spaces around the title', async () => {
     const res = await updateEvent('event-2', { title: '  Final round ' })
@@ -276,7 +282,15 @@ describe('POST /api/events (#74)', () => {
   // Only title and date are required, so every other field needs a sensible default
   it('fills in defaults for the fields that were left out', async () => {
     const res = await createEvent({ title: 'Apply by', date: '2026-12-01' })
-    expect(res.body).to.include({ applicationId: null, roundId: null, type: 'deadline', time: '', notes: '' })
+    expect(res.body).to.include({
+      applicationId: null,
+      roundId: null,
+      type: 'deadline',
+      time: '',
+      notes: '',
+      roundType: '',
+      interviewer: '',
+    })
     expect(res.body.reminder).to.deep.equal({ enabled: false, before: '1-day' })
   })
 
@@ -290,6 +304,19 @@ describe('POST /api/events (#74)', () => {
       roundId: 'round-9',
     })
     expect(res.body.roundId).to.equal('round-9')
+  })
+
+  // An interview event saves its round type and interviewer
+  it('saves the round type and interviewer of an interview', async () => {
+    const res = await createEvent({
+      title: 'Technical screen',
+      type: 'interview',
+      date: '2026-11-26',
+      roundType: 'technical',
+      interviewer: 'Ana Ruiz',
+    })
+    expect(res).to.have.status(201)
+    expect(res.body).to.include({ roundType: 'technical', interviewer: 'Ana Ruiz' })
   })
 
   // Spaces typed by accident before or after the title shouldn't be saved
@@ -335,6 +362,8 @@ describe('POST /api/events (#74)', () => {
     ['a date in another format', { date: '11/25/2026' }, 'Enter a valid date'],
     ['an unknown type', { type: 'party' }, 'Choose deadline, interview, follow-up or other'],
     ['a time that is not HH:mm', { time: '25:00' }, 'Enter a valid time'],
+    ['an unknown round type', { roundType: 'party' }, 'Choose a valid round type'],
+    ['an interviewer that is not text', { interviewer: 42 }, 'Interviewer must be text'],
     [
       'reminder.enabled that is not true or false',
       { reminder: { enabled: 'true', before: '1-day' } },

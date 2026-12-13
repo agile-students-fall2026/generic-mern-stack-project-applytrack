@@ -32,6 +32,9 @@ const eventSchema = new mongoose.Schema(
     date: { type: String, required: true }, // "YYYY-MM-DD"
     time: { type: String, default: '' }, // "HH:mm"
     notes: { type: String, default: '' },
+    // Interview events only: the kind of round ("phone", "technical", ...) and who runs it
+    roundType: { type: String, default: '' },
+    interviewer: { type: String, default: '' },
     reminder: { type: reminderSchema, default: () => ({}) },
     reminderSentAt: Date, // set after sending the reminder to avoid duplicates
   },
