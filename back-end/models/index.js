@@ -6,6 +6,7 @@
  * seed script can find it.
  */
 export { Application } from './Application.js'
+export { EmailVerification } from './EmailVerification.js'
 export { Event } from './Event.js'
 export { LoggedOutToken } from './LoggedOutToken.js'
 export { PasswordReset } from './PasswordReset.js'

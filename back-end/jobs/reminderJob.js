@@ -2,7 +2,7 @@
  * Emails the reminders that are due (#75).
  * Owner: Estifanos
  *
- * server.js runs sendDueReminders() every 15 minutes. For each user it works out which reminders are due
+ * server.js runs sendDueReminders() every 15 minutes. For each verified user (#245) it works out which reminders are due
  * (utils/reminders.js), emails the ones not sent yet, and saves reminderSentAt so each is sent only once.
  */
 import { Application, Event, User } from '../models/index.js'
@@ -13,7 +13,8 @@ import { getDueReminders } from '../utils/reminders.js'
 export async function sendDueReminders(now = new Date()) {
   let sent = 0
 
-  for (const user of await User.find()) {
+  // Only accounts that confirmed their email (#245); $ne: false also matches accounts made before that, which count as verified
+  for (const user of await User.find({ emailVerified: { $ne: false } })) {
     const [events, applications] = await Promise.all([
       Event.find({ user: user.id }),
       Application.find({ user: user.id }),

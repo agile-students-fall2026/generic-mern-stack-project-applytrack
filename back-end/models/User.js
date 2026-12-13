@@ -24,6 +24,9 @@ const userSchema = new mongoose.Schema(
     // unique: MongoDB itself refuses a second account with the same email.
     email: { type: String, required: true, unique: true, trim: true, lowercase: true },
     passwordHash: { type: String, required: true }, // bcrypt hash, never the password itself
+    // False from sign up until the user opens the link we email them (#245). Accounts made before that
+    // (and the demo account) don't have it in the database, so they read as true: already verified.
+    emailVerified: { type: Boolean, default: true },
     avatarUrl: { type: String, default: '' },
     notificationSettings: { type: notificationSettingsSchema, default: () => ({}) },
     lastWeeklySummaryAt: { type: Date, default: null }, // when the weekly summary email was last sent

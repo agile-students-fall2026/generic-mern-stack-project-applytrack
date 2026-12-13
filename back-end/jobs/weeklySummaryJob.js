@@ -15,7 +15,8 @@ const SIX_DAYS_MS = 6 * 24 * 60 * 60 * 1000
 export async function sendWeeklySummaries(now = new Date()) {
   let sent = 0
 
-  for (const user of await User.find({ 'notificationSettings.weeklySummary': true })) {
+  // Only verified accounts (#245); $ne: false also matches accounts made before verification existed
+  for (const user of await User.find({ 'notificationSettings.weeklySummary': true, emailVerified: { $ne: false } })) {
     // Already got this week's summary (sent less than 6 days ago): skip
     if (user.lastWeeklySummaryAt && now - user.lastWeeklySummaryAt < SIX_DAYS_MS) continue
 
