@@ -1,0 +1,63 @@
+/* Activity section on Application Details. Only theme variables, so dark mode works. */
+
+/* Section label, then the form and the notes stacked */
+.activity-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Note text and date fields stacked in the add/edit form */
+.activity-log__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Cancel and Save on the right */
+.activity-log__form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Date and text on the left, Edit and Delete on the right */
+.activity-log__note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Lets long notes wrap instead of pushing the buttons off the card */
+.activity-log__note-body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Small gray date above the note */
+.activity-log__date {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* The note itself; keeps line breaks the user typed */
+.activity-log__text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Edit and Delete side by side */
+.activity-log__note-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+}
+
+/* Message when there are no notes yet */
+.activity-log__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
