@@ -1,6 +1,19 @@
-import { Page, LoadingState, ErrorState, StatCard, StatCardBar, CompoundBar, StatusBarChart } from '../../components'
+import {
+  Page,
+  LoadingState,
+  ErrorState,
+  StatCard,
+  StatCardBar,
+  CompoundBar,
+  StatusBarChart,
+  Icon,
+  Card,
+  EmptyState,
+  Button,
+} from '../../components'
 import { useApi } from '../../hooks/useApi'
 import { api } from '../../api'
+import { JOB_TYPES } from '../../constants'
 import SourceResponseRates from './SourceResponseRates'
 import './Statistics.css'
 
@@ -24,6 +37,39 @@ function formatNumber(value) {
 
 function formatPercent(value) {
   return `${Number(value ?? 0).toFixed(1)}%`
+}
+
+/** e.g. "18 days", "1 day", or "—" when nothing has had a response yet (the back-end sends null) */
+function formatDays(value) {
+  if (value === null || value === undefined) return '—'
+  return `${value} ${value === 1 ? 'day' : 'days'}`
+}
+
+/**
+ * One row per job type, so the section shows 0% bars instead of nothing when there's no data yet.
+ * The back-end leaves out job types with no applications, and adds "other" for blank or unknown ones.
+ */
+function jobTypeRows(byJobType) {
+  const empty = { total: 0, responded: 0, responseRate: 0 }
+  const rows = JOB_TYPES.map((type) => ({ value: type.value, label: type.label, ...(byJobType[type.value] ?? empty) }))
+  if (byJobType.other) rows.push({ value: 'other', label: 'Other', ...byJobType.other })
+  return rows
+}
+
+/**
+ * A section with a heading that collapses and expands it when tapped. Starts open.
+ * Uses the browser's <details>, so it works with the keyboard and screen readers without any state.
+ */
+function CollapsibleSection({ title, children }) {
+  return (
+    <details className="statistics__section" open>
+      <summary className="statistics__section-header">
+        <h3>{title}</h3>
+        <Icon name="chevron-down" className="statistics__chevron" />
+      </summary>
+      <div className="statistics__group">{children}</div>
+    </details>
+  )
 }
 
 export default function Statistics() {
@@ -54,6 +100,28 @@ export default function Statistics() {
   const rejected = stats.rejections ?? 0
   // Calculated by the back-end (GET /api/statistics)
   const responseRate = stats.responseRate ?? 0
+  const conversion = stats.conversion ?? {}
+  const byJobType = stats.responseRateByJobType ?? {}
+
+  // New users (nothing applied to yet) only see what to do first, not a page of zeros
+  if (totalApplications === 0) {
+    return (
+      <Page title="Statistics">
+        <Card>
+          <EmptyState
+            icon="chart"
+            title="No statistics yet"
+            message="Add an application you've applied to, and your response rate, conversion and response times will show up here."
+            action={
+              <Button to="/applications/new" icon="plus" size="sm">
+                Add application
+              </Button>
+            }
+          />
+        </Card>
+      </Page>
+    )
+  }
 
   return (
     <Page title="Statistics">
@@ -64,30 +132,63 @@ export default function Statistics() {
         <StatCard label="Offers" value={formatNumber(offers)} />
       </div>
       <StatCardBar label="Response Rate" value={formatPercent(responseRate)} percentage={responseRate} />
+      <StatCard label="Avg. Time to First Response" value={formatDays(stats.avgDaysToFirstResponse)} />
 
-      <h3>Response Rate by Source</h3>
-      <SourceResponseRates bySource={stats.responseRateBySource} />
+      <CollapsibleSection title="Conversion">
+        <StatCardBar
+          label={`Applied to Interview (${conversion.interview ?? 0} of ${conversion.applied ?? 0})`}
+          value={formatPercent(conversion.appliedToInterview)}
+          percentage={conversion.appliedToInterview}
+        />
+        <StatCardBar
+          label={`Interview to Offer (${conversion.offer ?? 0} of ${conversion.interview ?? 0} interviewed)`}
+          value={formatPercent(conversion.interviewToOffer)}
+          percentage={conversion.interviewToOffer}
+        />
+        <StatCardBar
+          label={`Applied to Offer (${conversion.offer ?? 0} of ${conversion.applied ?? 0})`}
+          value={formatPercent(conversion.appliedToOffer)}
+          percentage={conversion.appliedToOffer}
+        />
+      </CollapsibleSection>
 
-      <h3>Application Status</h3>
-      <StatusBarChart
-        entries={[
-          { label: 'Pending', value: pending },
-          { label: 'Interviews', value: interviews },
-          { label: 'Offers', value: offers },
-          { label: 'Rejected', value: rejected },
-        ]}
-      />
+      <CollapsibleSection title="Response Rate by Job Type">
+        {jobTypeRows(byJobType).map((row) => (
+          <StatCardBar
+            key={row.value}
+            label={`${row.label} (${row.responded} of ${row.total})`}
+            value={formatPercent(row.responseRate)}
+            percentage={row.responseRate}
+          />
+        ))}
+      </CollapsibleSection>
 
-      <h4>Outcomes</h4>
-      <CompoundBar
-        entries={[
-          // Theme grays (styles/theme.css), so the bar matches the rest of the app in light and dark mode
-          { label: 'Pending', value: pending, color: 'var(--color-text-subtle)' },
-          { label: 'Interviews', value: interviews, color: 'var(--color-text-muted)' },
-          { label: 'Offers', value: offers, color: 'var(--color-primary)' },
-          { label: 'Rejected', value: rejected, color: 'var(--color-border-strong)' },
-        ]}
-      />
+      <CollapsibleSection title="Response Rate by Source">
+        <SourceResponseRates bySource={stats.responseRateBySource} />
+      </CollapsibleSection>
+
+      <CollapsibleSection title="Application Status">
+        <StatusBarChart
+          entries={[
+            { label: 'Pending', value: pending },
+            { label: 'Interviews', value: interviews },
+            { label: 'Offers', value: offers },
+            { label: 'Rejected', value: rejected },
+          ]}
+        />
+      </CollapsibleSection>
+
+      <CollapsibleSection title="Outcomes">
+        <CompoundBar
+          entries={[
+            // Theme grays (styles/theme.css), so the bar matches the rest of the app in light and dark mode
+            { label: 'Pending', value: pending, color: 'var(--color-text-subtle)' },
+            { label: 'Interviews', value: interviews, color: 'var(--color-text-muted)' },
+            { label: 'Offers', value: offers, color: 'var(--color-primary)' },
+            { label: 'Rejected', value: rejected, color: 'var(--color-border-strong)' },
+          ]}
+        />
+      </CollapsibleSection>
     </Page>
   )
 }

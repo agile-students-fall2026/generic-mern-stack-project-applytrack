@@ -296,7 +296,7 @@ async function getStatistics() {
   return {
     totalApplied: active.length,
     active: active.filter((item) => !FINAL_STATUSES.includes(item.status)).length,
-    interviews: active.filter((item) => ['interview', 'offer'].includes(item.status)).length,
+    interviews: countByStatus.interview ?? 0,
     offers: countByStatus.offer ?? 0,
     rejections: countByStatus.rejected ?? 0,
     responseRate: active.length ? Math.round((responded / active.length) * 100) : 0,
