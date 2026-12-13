@@ -59,6 +59,9 @@ function EditEventForm({ event, currentApplication, applications }) {
     reminderBefore: event.reminder?.before || '2-hours',
 
     notes: event.notes || '',
+
+    roundType: event.roundType || 'technical',
+    interviewer: event.interviewer || '',
   })
 
   const [submitted, setSubmitted] = useState(false)
@@ -115,6 +118,10 @@ function EditEventForm({ event, currentApplication, applications }) {
         },
 
         notes: form.notes.trim(),
+
+        // Interview details are only saved for interviews
+        roundType: form.type === 'interview' ? form.roundType : '',
+        interviewer: form.type === 'interview' ? form.interviewer.trim() : '',
       }
 
       payload.applicationId = form.applicationId || null

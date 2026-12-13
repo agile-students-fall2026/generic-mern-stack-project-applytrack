@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
-import { formatTime } from '../../utils/format'
+import { formatEventType, formatTime } from '../../utils/format'
 import { DateTile } from '../DateTile/DateTile'
 import './EventCard.css'
 
 /**
- * One event (deadline, interview, follow-up) in a list: date tile, title, "company · position" and time.
+ * One event (deadline, interview, follow-up) in a list: date tile, title, "company · position", the type
+ * ("Interview · Technical · with Ana Ruiz") and time.
  * Used on Home (Next up), Upcoming and Application Details. Several in a row get dividers automatically
  * when placed inside <Card padding="none">.
  *
@@ -28,6 +29,10 @@ export function EventCard({ event, application, to }) {
             {application.company} · {application.position}
           </span>
         )}
+        <span className="event-card__meta">
+          {formatEventType(event)}
+          {event.type === 'interview' && event.interviewer && ` · with ${event.interviewer}`}
+        </span>
       </span>
       <span className="event-card__time">{formatTime(event.time)}</span>
     </Link>

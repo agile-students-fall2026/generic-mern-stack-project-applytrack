@@ -10,7 +10,7 @@ import {
   TextArea,
   TextField,
 } from '../../components'
-import { EVENT_TYPES, REMINDER_OPTIONS } from '../../constants'
+import { EVENT_TYPES, REMINDER_OPTIONS, ROUND_TYPES } from '../../constants'
 
 export default function EventForm({ form, onChange, errors = {}, applications = [], currentApplication = null }) {
   function update(field, value) {
@@ -112,6 +112,25 @@ export default function EventForm({ form, onChange, errors = {}, applications = 
         </Card>
 
         <SegmentedControl label="Type" options={types} value={form.type} onChange={(value) => update('type', value)} />
+
+        {/* Interview details: only shown when the event is an interview */}
+        {form.type === 'interview' && (
+          <>
+            <SegmentedControl
+              label="Round type"
+              options={ROUND_TYPES}
+              value={form.roundType}
+              onChange={(value) => update('roundType', value)}
+            />
+
+            <TextField
+              label="Interviewer"
+              placeholder="Name"
+              value={form.interviewer}
+              onChange={(value) => update('interviewer', value)}
+            />
+          </>
+        )}
 
         <TextField
           label="Title"

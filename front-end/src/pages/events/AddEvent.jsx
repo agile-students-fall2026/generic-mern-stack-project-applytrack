@@ -51,6 +51,8 @@ function AddEventForm({ applications, initialApplicationId }) {
     reminderEnabled: false,
     reminderBefore: '2-hours',
     notes: '',
+    roundType: 'technical',
+    interviewer: '',
   })
   const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -91,6 +93,9 @@ function AddEventForm({ applications, initialApplicationId }) {
           before: form.reminderBefore,
         },
         notes: form.notes.trim(),
+        // Interview details are only saved for interviews
+        roundType: form.type === 'interview' ? form.roundType : '',
+        interviewer: form.type === 'interview' ? form.interviewer.trim() : '',
       })
 
       setSavedEventId(created.id)
