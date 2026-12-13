@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../api'
-import { Button, Card, Icon, Page, RadioGroup, SuccessDialog, Switch } from '../../components'
+import { Button, Card, FileUpload, Icon, Page, RadioGroup, SuccessDialog, Switch } from '../../components'
 import { EXPORT_FORMATS, getLabel } from '../../constants'
 import { downloadFile } from '../../utils/files'
 import './ExportData.css'
@@ -17,6 +17,10 @@ export default function ExportData() {
   const [exporting, setExporting] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState(null) // { fileName, count } after a successful export
+  const [importFile, setImportFile] = useState(null) // the CSV file chosen to import
+  const [importing, setImporting] = useState(false) // true while the file is being imported
+  const [importError, setImportError] = useState('') // message shown if the import fails
+  const [importResult, setImportResult] = useState(null) // { imported, skipped } after an import
 
   async function handleExport() {
     setExporting(true)
@@ -29,6 +33,25 @@ export default function ExportData() {
       setError(err.message)
     } finally {
       setExporting(false)
+    }
+  }
+    // A new file replaces the last result, so the summary always matches the chosen file
+  function chooseImportFile(file) {
+    setImportFile(file)
+    setImportResult(null)
+    setImportError('')
+  }
+
+  async function handleImport() {
+    setImporting(true)
+    setImportError('')
+    try {
+      setImportResult(await api.importApplications(importFile))
+      setImportFile(null) // ready for the next file
+    } catch (err) {
+      setImportError(err.message)
+    } finally {
+      setImporting(false)
     }
   }
 
@@ -68,6 +91,78 @@ export default function ExportData() {
         Export as {formatLabel}
       </Button>
 
+            {/* Import: add applications from a CSV file, e.g. one kept in a spreadsheet */}
+      <section className="stack-sm">
+        <h2 className="section-label">Import from CSV</h2>
+        <Card className="import">
+          <p className="text-muted text-small">
+            Add applications from a spreadsheet saved as CSV. Use the same columns as the CSV export, or start from the
+            template. Only Company and Position are required.
+          </p>
+          {/* How to fill in the columns that need a set format */}
+          <ul className="import__hints text-muted text-small">
+            <li>Dates like 2026-12-01</li>
+            <li>Status like Saved, Applied, Interview or Offer</li>
+            <li>Archived and Starred as Yes or No</li>
+            <li>Activity: one note per line, like 2026-12-01: Emailed the recruiter</li>
+          </ul>
+          <a className="import__template" href="/applytrack-import-template.csv" download>
+            Download template
+          </a>
+          <FileUpload
+            label="Choose a CSV file"
+            accept=".csv,text/csv"
+            fileName={importFile?.name}
+            onChange={chooseImportFile}
+          />
+        </Card>
+      </section>
+
+      {importError && (
+        <p className="field__error" role="alert">
+          {importError}
+        </p>
+      )}
+
+      <Button
+        fullWidth
+        variant="secondary"
+        icon="upload"
+        disabled={!importFile}
+        loading={importing}
+        onClick={handleImport}
+      >
+        Import applications
+      </Button>
+
+      {/* What happened: how many were added, and why any rows were skipped */}
+      {importResult && (
+        <Card className="import__result" role="status">
+          <p className="import__count">
+            {importResult.imported} {importResult.imported === 1 ? 'application' : 'applications'} imported
+          </p>
+          {importResult.skipped.length > 0 && (
+            <>
+              <p className="text-muted text-small">
+                {importResult.skipped.length} {importResult.skipped.length === 1 ? 'row was' : 'rows were'} skipped:
+              </p>
+              <ul className="import__skipped">
+                {importResult.skipped.map((item) => (
+                  <li key={item.row}>
+                    Row {item.row}: {item.reason}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {importResult.imported > 0 && (
+            <Button variant="ghost" size="sm" to="/applications">
+              View applications
+            </Button>
+          )}
+        </Card>
+      )}
+      
       <SuccessDialog
         open={Boolean(result)}
         title="Export complete!"
