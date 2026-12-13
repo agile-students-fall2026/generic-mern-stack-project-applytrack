@@ -12,6 +12,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "seed": "node scripts/seed.js",
+    "migrate:rounds": "node scripts/migrateInterviewRounds.js",
     "test": "mocha",
     "coverage": "c8 mocha",
     "format": "prettier --write \"**/*.js\"",
