@@ -43,11 +43,15 @@ export function findUserByEmail(email) {
  */
 export function createToken(user) {
   // jwtid makes every token different, so logging out one session can't end another.
-  return jwt.sign({ userId: user.id }, getTokenSecret(), { expiresIn: TOKEN_LIFETIME, jwtid: crypto.randomUUID() })
+  // version is the account's sessionVersion, so "log out of all devices" can end every token at once (#235).
+  return jwt.sign({ userId: user.id, version: user.sessionVersion ?? 0 }, getTokenSecret(), {
+    expiresIn: TOKEN_LIFETIME,
+    jwtid: crypto.randomUUID(),
+  })
 }
 
-/** The user id inside a token, or null if the token is fake, changed, expired or logged out. */
-export async function readToken(token) {
+/** What's inside a valid token, { userId, version }, or null if the token is fake, changed, expired or logged out. */
+async function readPayload(token) {
   if (!token) return null
   let payload
   try {
@@ -56,7 +60,29 @@ export async function readToken(token) {
     return null
   }
   if (await LoggedOutToken.exists({ token })) return null
-  return payload.userId
+  return payload
+}
+
+/** The user id inside a token, or null if the token is fake, changed, expired or logged out. */
+export async function readToken(token) {
+  return (await readPayload(token))?.userId ?? null
+}
+
+/**
+ * The logged-in user for a token, or null. Also null when the account is gone, or when the token was made
+ * before the user logged out of all devices (tokens from before #235 have no version, which counts as 0).
+ */
+export async function findUserForToken(token) {
+  const payload = await readPayload(token)
+  const user = payload && (await User.findById(payload.userId))
+  if (!user || (payload.version ?? 0) !== user.sessionVersion) return null
+  return user
+}
+
+/** Log out every device: every token made so far stops working, because its version is now out of date (#235). */
+export async function endAllSessions(user) {
+  user.sessionVersion += 1
+  await user.save()
 }
 
 /**
