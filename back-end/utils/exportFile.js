@@ -13,6 +13,7 @@ const EXPORT_COLUMNS = [
   { header: 'Job type', value: (item) => JOB_TYPE_LABELS[item.jobType] },
   { header: 'Status', value: (item) => STATUS_LABELS[item.status] },
   { header: 'Date applied', value: (item) => item.dateApplied },
+  { header: 'Apply by', value: (item) => item.applyBy },
   { header: 'Archived', value: (item) => (item.archived ? 'Yes' : 'No') },
   { header: 'Starred', value: (item) => (item.starred ? 'Yes' : 'No') },
   { header: 'Job posting', value: (item) => item.jobPostingUrl },
@@ -58,7 +59,12 @@ export function buildPdf(applications, today) {
   for (const item of applications) {
     lines.push({ text: `${item.company} - ${item.position}`, bold: true, size: 11 })
     const archived = item.archived ? ' - archived' : ''
-    lines.push({ text: `${STATUS_LABELS[item.status]} - applied ${formatDate(item.dateApplied)}${archived}` })
+    // A saved job hasn't been applied to yet, so it shows its apply-by date instead
+    const dateText =
+      item.status === 'saved'
+        ? `apply by ${formatDate(item.applyBy) || 'no date'}`
+        : `applied ${formatDate(item.dateApplied)}`
+    lines.push({ text: `${STATUS_LABELS[item.status]} - ${dateText}${archived}` })
     // Location and job type on one line, leaving out whichever is empty
     const details = [item.location, JOB_TYPE_LABELS[item.jobType]].filter(Boolean).join(' - ')
     if (details) lines.push({ text: details })
