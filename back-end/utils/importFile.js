@@ -6,7 +6,7 @@
  */
 import { parse } from 'csv-parse/sync'
 import validator from 'validator'
-import { JOB_TYPE_LABELS, STATUS_LABELS } from './labels.js'
+import { JOB_TYPE_LABELS, SOURCE_LABELS, STATUS_LABELS } from './labels.js'
 
 // The most rows one file can have, so a single upload can't flood the database
 export const MAX_ROWS = 500
@@ -92,6 +92,9 @@ export function rowToApplication(row) {
   if (!status) return { error: `Unknown status "${cell('Status')}"` }
   const jobType = cell('Job type') ? findValue(JOB_TYPE_LABELS, cell('Job type')) : 'internship'
   if (!jobType) return { error: `Unknown job type "${cell('Job type')}"` }
+  // Source is optional: an empty cell means no source
+  const source = cell('Source') ? findValue(SOURCE_LABELS, cell('Source')) : ''
+  if (source === undefined) return { error: `Unknown source "${cell('Source')}"` }
 
   const dateApplied = cell('Date applied')
   if (dateApplied && !isDate(dateApplied)) return { error: 'Date applied must look like 2026-12-01' }
@@ -119,6 +122,7 @@ export function rowToApplication(row) {
       position,
       location: cell('Location'),
       jobType,
+      source,
       status,
       // Like Add Application: a saved job has no date applied, any other status defaults to today (set by the route)
       dateApplied: status === 'saved' ? '' : dateApplied,

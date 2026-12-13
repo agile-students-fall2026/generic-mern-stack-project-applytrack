@@ -2,7 +2,7 @@
  * Builds the files for Export Data (#78): a CSV file and a PDF report of the user's applications.
  * Owner: Bertin
  */
-import { JOB_TYPE_LABELS, STATUS_LABELS } from './labels.js'
+import { JOB_TYPE_LABELS, SOURCE_LABELS, STATUS_LABELS } from './labels.js'
 import { createTextPdf } from './pdf.js'
 
 // One column per field, in the order they appear in the CSV file
@@ -11,6 +11,7 @@ const EXPORT_COLUMNS = [
   { header: 'Position', value: (item) => item.position },
   { header: 'Location', value: (item) => item.location },
   { header: 'Job type', value: (item) => JOB_TYPE_LABELS[item.jobType] },
+  { header: 'Source', value: (item) => SOURCE_LABELS[item.source] },
   { header: 'Status', value: (item) => STATUS_LABELS[item.status] },
   { header: 'Date applied', value: (item) => item.dateApplied },
   { header: 'Apply by', value: (item) => item.applyBy },
@@ -75,6 +76,7 @@ export function buildPdf(applications, today) {
     // Location and job type on one line, leaving out whichever is empty
     const details = [item.location, JOB_TYPE_LABELS[item.jobType]].filter(Boolean).join(' - ')
     if (details) lines.push({ text: details })
+    if (SOURCE_LABELS[item.source]) lines.push({ text: `Source: ${SOURCE_LABELS[item.source]}` })
     if (item.jobPostingUrl) lines.push({ text: item.jobPostingUrl })
     if (item.notes) lines.push({ text: `Notes: ${item.notes}` })
     // The activity log, one note per line, oldest first

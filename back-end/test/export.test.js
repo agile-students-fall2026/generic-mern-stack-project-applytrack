@@ -43,10 +43,10 @@ describe('GET /api/export', () => {
   // The file lists the newest application first, like the dashboard
   it('lists the applications newest first', async () => {
     const res = await request.execute(app).get('/api/export').set(authHeader()).query({ format: 'csv' })
-    const datesApplied = res.text
-      .split('\r\n')
-      .slice(1) // skip the header row
-      .map((row) => row.split('","')[5]) // the "Date applied" column
+    const [header, ...rows] = res.text.split('\r\n')
+    const column = header.split('","').indexOf('Date applied') // find it by name, so new columns don't move it
+    const datesApplied = rows.map((row) => row.split('","')[column])
+    expect(column).to.be.above(0)
     expect(datesApplied).to.deep.equal([...datesApplied].sort().reverse())
   })
   // The PDF is a real PDF file (it starts with "%PDF")
