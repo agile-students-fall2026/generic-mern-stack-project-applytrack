@@ -220,6 +220,12 @@ export const httpApi = {
     request('PATCH', `/applications/${applicationId}/rounds/${roundId}`, changes),
   deleteInterviewRound: (applicationId, roundId) =>
     request('DELETE', `/applications/${applicationId}/rounds/${roundId}`),
+  
+  // activity notes log (Bertin)
+  addActivityNote: (applicationId, note) => request('POST', `/applications/${applicationId}/activity`, note),
+  updateActivityNote: (applicationId, noteId, changes) =>
+    request('PATCH', `/applications/${applicationId}/activity/${noteId}`, changes),
+  deleteActivityNote: (applicationId, noteId) => request('DELETE', `/applications/${applicationId}/activity/${noteId}`),
   // resume upload
   uploadResume,
 
