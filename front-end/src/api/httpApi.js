@@ -244,6 +244,9 @@ export const httpApi = {
   // returns { ok, resetUrl }; resetUrl is only there in development (no email is sent yet)
   requestPasswordReset: ({ email } = {}) => request('POST', '/auth/forgot-password', { email }),
   resetPassword: ({ token, newPassword } = {}) => request('POST', '/auth/reset-password', { token, newPassword }),
+  // email verification (#245): resend returns { ok, verifyUrl }; verifyUrl is only there outside production
+  verifyEmail: ({ token } = {}) => request('POST', '/auth/verify-email', { token }),
+  resendVerificationEmail: () => request('POST', '/users/me/verification-email'),
 
   // account
   getCurrentUser: () => request('GET', '/users/me'),

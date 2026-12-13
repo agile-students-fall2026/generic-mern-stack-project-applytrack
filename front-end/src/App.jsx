@@ -16,6 +16,7 @@ import OfferDetails from './pages/applications/OfferDetails'
 import ForgotPassword from './pages/auth/ForgotPassword'
 import LogIn from './pages/auth/LogIn'
 import ResetPassword from './pages/auth/ResetPassword'
+import VerifyEmail from './pages/auth/VerifyEmail'
 import SignUp from './pages/auth/SignUp'
 import Welcome from './pages/auth/Welcome'
 import ComponentGallery from './pages/dev/ComponentGallery'
@@ -87,6 +88,8 @@ export default function App() {
             </Route>
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            {/* Opened from the email link, so it works logged in or not (#245) */}
+            <Route path="/verify-email" element={<VerifyEmail />} />
 
             {/* Everything else needs a logged-in user */}
             <Route element={<RequireAuth />}>
