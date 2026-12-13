@@ -1,4 +1,13 @@
-import { Page, LoadingState, ErrorState, StatCard, StatCardBar, CompoundBar, StatusBarChart } from '../../components'
+import {
+  Page,
+  LoadingState,
+  ErrorState,
+  StatCard,
+  StatCardBar,
+  CompoundBar,
+  StatusBarChart,
+  Icon,
+} from '../../components'
 import { useApi } from '../../hooks/useApi'
 import { api } from '../../api'
 import { JOB_TYPES } from '../../constants'
@@ -43,6 +52,22 @@ function jobTypeRows(byJobType) {
   return rows
 }
 
+/**
+ * A section with a heading that collapses and expands it when tapped. Starts open.
+ * Uses the browser's <details>, so it works with the keyboard and screen readers without any state.
+ */
+function CollapsibleSection({ title, children }) {
+  return (
+    <details className="statistics__section" open>
+      <summary className="statistics__section-header">
+        <h3>{title}</h3>
+        <Icon name="chevron-down" className="statistics__chevron" />
+      </summary>
+      <div className="statistics__group">{children}</div>
+    </details>
+  )
+}
+
 export default function Statistics() {
   const { data, loading, error, reload } = useApi(loadStatistics, [])
 
@@ -85,8 +110,7 @@ export default function Statistics() {
       <StatCardBar label="Response Rate" value={formatPercent(responseRate)} percentage={responseRate} />
       <StatCard label="Avg. Time to First Response" value={formatDays(stats.avgDaysToFirstResponse)} />
 
-      <h3>Conversion</h3>
-      <div className="statistics__group">
+      <CollapsibleSection title="Conversion">
         <StatCardBar
           label={`Applied to Interview (${conversion.interview ?? 0} of ${conversion.applied ?? 0})`}
           value={formatPercent(conversion.appliedToInterview)}
@@ -102,10 +126,9 @@ export default function Statistics() {
           value={formatPercent(conversion.appliedToOffer)}
           percentage={conversion.appliedToOffer}
         />
-      </div>
+      </CollapsibleSection>
 
-      <h3>Response Rate by Job Type</h3>
-      <div className="statistics__group">
+      <CollapsibleSection title="Response Rate by Job Type">
         {jobTypeRows(byJobType).map((row) => (
           <StatCardBar
             key={row.value}
@@ -114,28 +137,30 @@ export default function Statistics() {
             percentage={row.responseRate}
           />
         ))}
-      </div>
+      </CollapsibleSection>
 
-      <h3>Application Status</h3>
-      <StatusBarChart
-        entries={[
-          { label: 'Pending', value: pending },
-          { label: 'Interviews', value: interviews },
-          { label: 'Offers', value: offers },
-          { label: 'Rejected', value: rejected },
-        ]}
-      />
+      <CollapsibleSection title="Application Status">
+        <StatusBarChart
+          entries={[
+            { label: 'Pending', value: pending },
+            { label: 'Interviews', value: interviews },
+            { label: 'Offers', value: offers },
+            { label: 'Rejected', value: rejected },
+          ]}
+        />
+      </CollapsibleSection>
 
-      <h4>Outcomes</h4>
-      <CompoundBar
-        entries={[
-          // Theme grays (styles/theme.css), so the bar matches the rest of the app in light and dark mode
-          { label: 'Pending', value: pending, color: 'var(--color-text-subtle)' },
-          { label: 'Interviews', value: interviews, color: 'var(--color-text-muted)' },
-          { label: 'Offers', value: offers, color: 'var(--color-primary)' },
-          { label: 'Rejected', value: rejected, color: 'var(--color-border-strong)' },
-        ]}
-      />
+      <CollapsibleSection title="Outcomes">
+        <CompoundBar
+          entries={[
+            // Theme grays (styles/theme.css), so the bar matches the rest of the app in light and dark mode
+            { label: 'Pending', value: pending, color: 'var(--color-text-subtle)' },
+            { label: 'Interviews', value: interviews, color: 'var(--color-text-muted)' },
+            { label: 'Offers', value: offers, color: 'var(--color-primary)' },
+            { label: 'Rejected', value: rejected, color: 'var(--color-border-strong)' },
+          ]}
+        />
+      </CollapsibleSection>
     </Page>
   )
 }
