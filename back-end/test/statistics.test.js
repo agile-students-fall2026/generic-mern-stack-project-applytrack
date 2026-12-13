@@ -57,6 +57,7 @@ describe('GET /api/statistics (#77)', () => {
       'responseRate',
       'countByStatus',
       'avgDaysToFirstResponse',
+      'conversion',
     )
   })
 
@@ -64,7 +65,7 @@ describe('GET /api/statistics (#77)', () => {
     const res = await getStatistics()
     expect(res.body.totalApplied).to.equal(10)
     expect(res.body.active).to.equal(7)
-    expect(res.body.interviews).to.equal(5)
+    expect(res.body.interviews).to.equal(3)
     expect(res.body.offers).to.equal(2)
     expect(res.body.rejections).to.equal(1)
     expect(res.body.responseRate).to.equal(80)
@@ -120,10 +121,10 @@ describe('GET /api/statistics (#77)', () => {
     expect(res.body.active).to.equal(2)
   })
 
-  it('counts offers as interviews too', async () => {
+  it('counts only applications at the interview stage as interviews, not offers', async () => {
     await setApplications([makeApplication('interview'), makeApplication('offer'), makeApplication('applied')])
     const res = await getStatistics()
-    expect(res.body.interviews).to.equal(2)
+    expect(res.body.interviews).to.equal(1)
   })
 
   it('counts every status past "applied" as a response', async () => {
@@ -169,6 +170,14 @@ describe('GET /api/statistics (#77)', () => {
       responseRate: 0,
       countByStatus: {},
       avgDaysToFirstResponse: null,
+      conversion: {
+        applied: 0,
+        interview: 0,
+        offer: 0,
+        appliedToInterview: 0,
+        interviewToOffer: 0,
+        appliedToOffer: 0,
+      },
     })
   })
 
@@ -265,6 +274,118 @@ describe('GET /api/statistics (#77)', () => {
       ])
       const res = await getStatistics()
       expect(res.body.avgDaysToFirstResponse).to.equal(4)
+    })
+  })
+
+  describe('conversion', () => {
+    it('works out the starting data', async () => {
+      const res = await getStatistics()
+      expect(res.body.conversion).to.deep.equal({
+        applied: 10,
+        interview: 5,
+        offer: 2,
+        appliedToInterview: 50,
+        interviewToOffer: 40,
+        appliedToOffer: 20,
+      })
+    })
+
+    it('counts the applications that reached each stage, and the percents between stages', async () => {
+      await setApplications([
+        makeApplicationWithHistory('2026-09-01', []),
+        makeApplicationWithHistory('2026-09-01', [['online-assessment', '2026-09-03']]),
+        makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-05']]),
+        makeApplicationWithHistory('2026-09-01', [
+          ['interview', '2026-09-05'],
+          ['offer', '2026-09-20'],
+        ]),
+      ])
+      const res = await getStatistics()
+      expect(res.body.conversion).to.deep.equal({
+        applied: 4,
+        interview: 2,
+        offer: 1,
+        appliedToInterview: 50,
+        interviewToOffer: 50,
+        appliedToOffer: 25,
+      })
+    })
+
+    it('counts an interview that was later rejected as interviewed', async () => {
+      await setApplications([
+        makeApplicationWithHistory('2026-09-01', [
+          ['interview', '2026-09-05'],
+          ['rejected', '2026-09-12'],
+        ]),
+        makeApplicationWithHistory('2026-09-01', [['rejected', '2026-09-05']]),
+      ])
+      const res = await getStatistics()
+      expect(res.body.conversion.interview).to.equal(1)
+      expect(res.body.conversion.appliedToInterview).to.equal(50)
+    })
+
+    it("doesn't count an offer with no interview as an interview", async () => {
+      await setApplications([
+        makeApplicationWithHistory('2026-09-01', [['offer', '2026-09-10']]), // offer straight after applying
+        makeApplicationWithHistory('2026-09-01', [
+          ['interview', '2026-09-05'],
+          ['offer', '2026-09-20'],
+        ]),
+        makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-05']]),
+        makeApplicationWithHistory('2026-09-01', []),
+      ])
+      const res = await getStatistics()
+      expect(res.body.conversion).to.deep.equal({
+        applied: 4,
+        interview: 2,
+        offer: 2,
+        appliedToInterview: 50,
+        interviewToOffer: 50, // only the offer that came after an interview
+        appliedToOffer: 50, // both offers
+      })
+    })
+
+    it('uses the current status for applications with no status history', async () => {
+      await setApplications([makeApplication('applied'), makeApplication('interview'), makeApplication('offer')])
+      const res = await getStatistics()
+      expect(res.body.conversion).to.deep.equal({
+        applied: 3,
+        interview: 1,
+        offer: 1,
+        appliedToInterview: 33, // 1 of 3 = 33.33...%
+        interviewToOffer: 0,
+        appliedToOffer: 33,
+      })
+    })
+
+    it('is 0% from interview to offer when there are no interviews yet', async () => {
+      await setApplications([makeApplication('applied'), makeApplication('rejected')])
+      const res = await getStatistics()
+      expect(res.body.conversion).to.include({
+        interview: 0,
+        offer: 0,
+        appliedToInterview: 0,
+        interviewToOffer: 0,
+        appliedToOffer: 0,
+      })
+    })
+
+    it('leaves out saved and archived applications', async () => {
+      await setApplications([
+        makeApplication('saved'),
+        makeApplication('offer', true),
+        makeApplicationWithHistory('2026-09-01', [['interview', '2026-09-05']]),
+        makeApplicationWithHistory('2026-09-01', []),
+      ])
+      const res = await getStatistics()
+      expect(res.body.conversion).to.deep.equal({
+        applied: 2,
+        interview: 1,
+        offer: 0,
+        appliedToInterview: 50,
+        interviewToOffer: 0,
+        appliedToOffer: 0,
+      })
     })
   })
 })
