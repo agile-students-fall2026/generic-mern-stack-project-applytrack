@@ -113,15 +113,9 @@
   color-scheme: dark;
 }
 
-/* Tablets and laptops: a wider column instead of a phone-width strip (on laptops, lists use two columns: .card-list) */
+/* Tablets and laptops: a wider column instead of a phone-width strip */
 @media (min-width: 768px) {
   :root {
     --app-max-width: 720px;
-  }
-}
-
-@media (min-width: 1200px) {
-  :root {
-    --app-max-width: 960px;
   }
 }
