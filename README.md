@@ -1,5 +1,7 @@
 # ApplyTrack
 
+[![CI](https://github.com/agile-students-fall2026/generic-mern-stack-project-applyTrack/actions/workflows/ci.yml/badge.svg)](https://github.com/agile-students-fall2026/generic-mern-stack-project-applyTrack/actions/workflows/ci.yml)
+
 ApplyTrack is a mobile-first web application that helps college students organize and manage their internship and job applications in one place.
 
 > **Live app:** http://104.236.205.162 (deployed on a DigitalOcean Droplet with Docker). Demo login: `alex.morgan@university.example` / `password123`
@@ -122,6 +124,16 @@ Once the containers are up, open **http://localhost** in your browser (port 80, 
 - Secrets are read from `back-end/.env` when the container starts. They're never copied into the images.
 
 For the live server, set these in `back-end/.env`: `FRONT_END_URL` to the live address (used in email links), a new long `JWT_SECRET`, and `EMAIL_USER`/`EMAIL_PASS`. In production, reset and verification links are only sent by email.
+
+### CI/CD
+
+[GitHub Actions](https://github.com/agile-students-fall2026/generic-mern-stack-project-applyTrack/actions) runs a build and test cycle ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) on every push to any branch and on every pull request into `master`. Three jobs run side by side:
+
+- **Back-end tests**: checks the formatting and runs all the tests with coverage. The tests start their own MongoDB in memory, so they need no database or secrets.
+- **Front-end lint and build**: lint, formatting check and production build.
+- **Docker build and start**: builds both images and starts the app with Docker Compose, the same way the server does, with a throwaway MongoDB instead of Atlas. Then it checks that the app answers through nginx.
+
+A pull request shows the results as checks; fix anything red before merging.
 
 ### Back-end commands
 
