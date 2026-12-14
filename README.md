@@ -2,7 +2,7 @@
 
 ApplyTrack is a mobile-first web application that helps college students organize and manage their internship and job applications in one place.
 
-> **Status:** In development. This README is updated as the project moves through each sprint.
+> **Live app:** http://104.236.205.162 (deployed on a DigitalOcean Droplet with Docker). Demo login: `alex.morgan@university.example` / `password123`
 
 ---
 
