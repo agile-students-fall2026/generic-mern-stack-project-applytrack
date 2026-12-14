@@ -124,7 +124,7 @@ img {
   border: 0;
 }
 
-/* A list of cards, e.g. applications: one column on phones and tablets, two on laptops */
+/* A list of cards, e.g. applications: one column on every screen size */
 .card-list {
   display: grid;
   grid-template-columns: minmax(
@@ -132,10 +132,4 @@ img {
     1fr
   ); /* minmax(0, ...) lets cards shrink, so long names get "..." instead of overflowing */
   gap: inherit; /* the same spacing the page or section already uses between cards */
-}
-
-@media (min-width: 1200px) {
-  .card-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
