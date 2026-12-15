@@ -1,0 +1,99 @@
+# Continuous integration: builds and tests the app on every push to any branch and on every pull request
+# into master, so problems show up before they're merged. See "CI/CD" in the README.
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [master]
+
+# A newer push to the same branch cancels the run that's still going for the older one
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  back-end:
+    name: Back-end tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: back-end
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: back-end/.nvmrc
+      # Keep the downloaded packages, and the MongoDB the tests start in memory, between runs
+      # (keyed on package.json, since the repo has no package-lock.json)
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/mongodb-binaries
+          key: back-end-${{ runner.os }}-${{ hashFiles('back-end/package.json') }}
+      - run: npm install
+      - name: Check formatting
+        run: npm run format:check
+      # The tests use a throwaway MongoDB in memory (test/setup.js), so they need no database or secrets
+      - name: Run the tests with coverage
+        run: npm run coverage
+
+  front-end:
+    name: Front-end lint and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: front-end
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: front-end/.nvmrc
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: front-end-${{ runner.os }}-${{ hashFiles('front-end/package.json') }}
+      - run: npm install
+      - name: Lint
+        run: npm run lint
+      - name: Check formatting
+        run: npm run format:check
+      - name: Build
+        run: npm run build
+
+  docker:
+    name: Docker build and start
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The same images the server builds with `docker compose up -d --build`, started the same way.
+      # A throwaway MongoDB container stands in for Atlas, and a CI-only .env stands in for the real one.
+      - name: Start the app with Docker Compose
+        run: |
+          printf 'MONGODB_URI=mongodb://mongo:27017/applytrack\nJWT_SECRET=ci-only-secret\nFRONT_END_URL=http://localhost\n' > back-end/.env
+          cat > docker-compose.ci.yml <<'EOF'
+          services:
+            mongo:
+              image: mongo:7
+              healthcheck:
+                test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping')"]
+                interval: 5s
+                retries: 12
+            backend:
+              depends_on:
+                mongo:
+                  condition: service_healthy
+          EOF
+          docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d --build --wait --wait-timeout 180
+      - name: Check that the app answers through nginx
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-all-errors http://localhost/api/health
+          curl --fail --silent --show-error http://localhost/ | grep -q '<div id="root">'
+          curl --fail --silent --show-error http://localhost/applications/app-1 | grep -q '<div id="root">'
+      - name: Show the container logs
+        if: failure()
+        run: docker compose -f docker-compose.yml -f docker-compose.ci.yml logs
