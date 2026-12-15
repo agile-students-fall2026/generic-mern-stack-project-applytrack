@@ -16,7 +16,6 @@ import {
   findUserByEmail,
   hashPassword,
   logOutToken,
-  normalizeEmail,
   passwordMatches,
 } from '../utils/auth.js'
 import { demoLink, sendVerificationLink } from '../utils/emailVerification.js'
@@ -60,7 +59,6 @@ router.post(
         email,
         passwordHash: await hashPassword(password),
         emailVerified: false, // until they open the link we email them (#245)
-        avatarUrl: `https://picsum.photos/seed/${encodeURIComponent(normalizeEmail(email))}/200/200`,
       })
     } catch (error) {
       // The email is unique in the model, so MongoDB refuses a second account with it
