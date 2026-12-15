@@ -123,7 +123,7 @@ Once the containers are up, open **http://localhost** in your browser (port 80, 
 - The database is MongoDB Atlas, so there's no database container.
 - Secrets are read from `back-end/.env` when the container starts. They're never copied into the images.
 
-For the live server, set these in `back-end/.env`: `FRONT_END_URL` to the live address (used in email links), a new long `JWT_SECRET`, and `EMAIL_USER`/`EMAIL_PASS`. In production, reset and verification links are only sent by email.
+For the live server, set these in `back-end/.env`: `FRONT_END_URL` to the live address (used in email links), a new long `JWT_SECRET`, `EMAIL_USER` (the address emails come from) and the `SMTP_*` settings for Brevo (see `back-end/.env.example`).
 
 ### CI/CD
 
