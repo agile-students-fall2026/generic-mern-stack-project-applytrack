@@ -1,16 +1,20 @@
-# Continuous integration: builds and tests the app on every push to any branch and on every pull request
-# into master, so problems show up before they're merged. See "CI/CD" in the README.
+# CI/CD: builds and tests the app on every push to any branch and on every pull request into master,
+# so problems show up before they're merged. When master passes, it deploys to the Droplet.
+# See "CI/CD" in the README.
 name: CI
 
 on:
   push:
   pull_request:
     branches: [master]
+  # "Run workflow" on the Actions tab: test and redeploy master by hand
+  workflow_dispatch:
 
-# A newer push to the same branch cancels the run that's still going for the older one
+# A newer push to the same branch cancels the run that's still going for the older one.
+# Not on master, so a deploy is never stopped half-way.
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 permissions:
   contents: read
@@ -97,3 +101,48 @@ jobs:
       - name: Show the container logs
         if: failure()
         run: docker compose -f docker-compose.yml -f docker-compose.ci.yml logs
+
+  # Continuous deployment: only for master, and only after all three jobs above passed
+  deploy:
+    name: Deploy to the Droplet
+    needs: [back-end, front-end, docker]
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    # The SSH key and server details are secrets of the "production" environment, which only master can use
+    environment:
+      name: production
+      url: http://104.236.205.162
+    # One deploy at a time; a newer one waits for the current one to finish
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Set up the deploy SSH key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # The server's own key, so we only ever connect to the real Droplet
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      # Same steps as redeploying by hand: pull, rebuild and restart the containers, remove old images.
+      # --ff-only stops the deploy (instead of overwriting anything) if the server's copy was changed by hand.
+      - name: Pull the new code and rebuild the containers
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" bash -s <<'EOF'
+          set -euo pipefail
+          cd ~/generic-mern-stack-project-applytrack
+          git pull --ff-only origin master
+          docker compose up -d --build --wait --wait-timeout 180
+          docker image prune -f
+          echo "Deployed: $(git log -1 --oneline)"
+          EOF
+      - name: Check that the live app answers
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors http://104.236.205.162/api/health
+          curl --fail --silent --show-error http://104.236.205.162/ | grep -q '<div id="root">'
