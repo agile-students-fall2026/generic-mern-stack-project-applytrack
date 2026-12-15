@@ -135,6 +135,12 @@ For the live server, set these in `back-end/.env`: `FRONT_END_URL` to the live a
 
 A pull request shows the results as checks; fix anything red before merging.
 
+**Deployment** happens by itself: when something is merged into `master` and all three jobs pass, a fourth job, **Deploy to the Droplet**, connects to the server over SSH and runs the same steps as a manual redeploy (`git pull`, `docker compose up -d --build`, then it removes old images). Then it checks that http://104.236.205.162/api/health answers, and the run fails if the app doesn't come back. To redeploy without a new merge, open the [Actions tab](https://github.com/agile-students-fall2026/generic-mern-stack-project-applyTrack/actions/workflows/ci.yml), choose **Run workflow** on `master`.
+
+- The SSH key and server address are secrets of the GitHub environment `production` (Settings → Environments), which only `master` can use. The key is a deploy key made only for GitHub Actions; its public half is in the server's `~/.ssh/authorized_keys`.
+- The deploy uses `git pull --ff-only`, so if someone changed files on the server by hand, the deploy stops instead of overwriting them. Commit changes through a pull request instead.
+- To redeploy by hand on the server: `cd ~/generic-mern-stack-project-applytrack && git pull && docker compose up -d --build`.
+
 ### Back-end commands
 
 Run inside `back-end/`:
